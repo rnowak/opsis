@@ -1,0 +1,26 @@
+/*
+ * Tailwind build entry point for opsis pre-compilation.
+ *
+ * This file is NOT imported by consumers — it's the input to Tailwind CLI
+ * that produces dist/opsis.css. It pulls in everything Tailwind needs to
+ * resolve @apply directives and discover utility classes in Rust source.
+ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./vendored/tailwind.css";
+
+/* Register shadcn theme variable names so @apply can resolve them */
+@import "./theme-vars.css";
+
+/* CN component classes + overrides (already layer-wrapped inside opsis.css) */
+@import "./opsis.css";
+
+/* Custom utilities — must be top-level, cannot be nested in a layer */
+@import "./utilities.css";
+
+/* Scan opsis Rust source for Tailwind utility class names */
+@source "../src/**/*.rs";
+
+/* shadcn dark mode variant */
+@custom-variant dark (&:is(.dark *));

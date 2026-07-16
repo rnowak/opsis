@@ -1,0 +1,29 @@
+/* opsis custom Tailwind utilities */
+
+@utility thin-scrollbar {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &[data-scrolling] {
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* WebKit / Blink */
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+    transition: background-color 150ms ease;
+  }
+  &[data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+  }
+
+  /* Float the scrollbar over content so it doesn't consume layout space */
+  overflow-y: overlay;
+}

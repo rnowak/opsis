@@ -1,0 +1,37 @@
+{
+  "$schema": "Component port index — maps upstream shadcn/ui TSX files to local Rust sources. Used by sync-components.mjs for drift detection and by the converter skill for tracking.",
+
+  "components": {
+    "button":         { "local": "src/button.rs",          "tier": 1 },
+    "badge":          { "local": "src/badge.rs",           "tier": 1 },
+    "card":           { "local": "src/card.rs",            "tier": 1 },
+    "avatar":         { "local": "src/avatar.rs",          "tier": 1 },
+    "separator":      { "local": "src/separator.rs",       "tier": 1 },
+    "dropdown-menu":  { "local": "src/dropdown_menu.rs",   "tier": 3 },
+    "breadcrumb":     { "local": "src/breadcrumb.rs",      "tier": 1 },
+    "button-group":   { "local": "src/button_group.rs",    "tier": 1 },
+    "spinner":        { "local": "src/spinner.rs",         "tier": 1 },
+    "item":           { "local": "src/item.rs",            "tier": 1 },
+    "progress":       { "local": "src/progress.rs",        "tier": 1 },
+    "label":          { "local": "src/label.rs",           "tier": 1 },
+    "field":          { "local": "src/field.rs",           "tier": 1 },
+    "input":          { "local": "src/input.rs",           "tier": 1 },
+    "input-group":    { "local": "src/input_group.rs",     "tier": 1 },
+    "sidebar":        { "local": "src/sidebar/mod.rs",     "tier": 1 },
+    "sonner":         { "local": "src/toast.rs",           "tier": 2 },
+    "dialog":         { "local": "src/dialog.rs",          "tier": 2 },
+    "checkbox":       { "local": "src/checkbox.rs",        "tier": 2 },
+    "table":          { "local": "src/table.rs",           "tier": 1 },
+    "select":         { "local": "src/select.rs",          "tier": 3 },
+    "switch":         { "local": "src/switch.rs",          "tier": 2 },
+    "toggle":         { "local": "src/toggle.rs",          "tier": 2 },
+    "tabs":           { "local": "src/tabs.rs",            "tier": 2 },
+    "scroll-area":    { "local": "src/scroll_area.rs",     "tier": 2 },
+    "radio-group":    { "local": "src/radio_group.rs",     "tier": 2 },
+    "sheet":          { "local": "src/sheet.rs",           "tier": 2 },
+    "collapsible":    { "local": "src/collapsible.rs",     "tier": 2 },
+    "command":        { "local": "src/command.rs",         "tier": 2 },
+    "tooltip":        { "local": "src/tooltip.rs",         "tier": 2 },
+    "popover":        { "local": "src/popover.rs",         "tier": 2 }
+  }
+}

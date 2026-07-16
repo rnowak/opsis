@@ -1,0 +1,24 @@
+[package]
+name = "leptos-opsis"
+version = "0.1.0"
+edition = "2024"
+description = "A shadcn/ui-based component library for Leptos"
+license = "MIT"
+
+[dependencies]
+leptos = { version = "0.8" }
+leptos_meta = { version = "0.8", optional = true }
+leptos_router = { version = "0.8" }
+leptos_axum = { version = "0.8", optional = true }
+
+cfg-if = "1"
+web-sys = { version = "0.3", features = ["Window", "Storage", "Document", "Element", "HtmlElement", "DomTokenList", "MediaQueryList", "DomRect", "CssStyleDeclaration", "NodeList", "ScrollIntoViewOptions", "ScrollLogicalPosition", "Navigator"], optional = true }
+wasm-bindgen = { version = "0.2", optional = true }
+leptos-opsis-macros = { version = "0.1.0", path = "../leptos-opsis-macros", optional = true }
+
+[features]
+default = []
+hydrate = ["leptos/hydrate", "dep:web-sys", "dep:wasm-bindgen"]
+ssr = ["leptos/ssr", "leptos_router/ssr", "dep:leptos_axum", "leptos_meta?/ssr"]
+embedded-css = ["dep:leptos_meta"]
+svg-icons = ["dep:leptos-opsis-macros"]

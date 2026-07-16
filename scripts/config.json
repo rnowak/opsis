@@ -1,0 +1,6 @@
+{
+  "upstream": {
+    "repo": "shadcn-ui/ui",
+    "ref": "shadcn@4.6.0"
+  }
+}

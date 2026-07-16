@@ -1,0 +1,47 @@
+{
+  "repo": "shadcn-ui/ui",
+  "ref": "shadcn@4.6.0",
+  "commit": "c2e1a5793fe93c44cc6128b5603c8452ca4a84bc",
+  "syncedAt": "2026-05-03T23:05:27.576Z",
+  "files": {
+    "themes.css": {
+      "source": "apps/v4/registry/themes.ts + apps/v4/registry/base-colors.ts",
+      "generated": true,
+      "themes": 24,
+      "baseColors": 7,
+      "accentColors": 17
+    },
+    "tailwind.css": {
+      "source": "packages/shadcn/src/tailwind.css",
+      "generated": false
+    },
+    "style-luma.css": {
+      "source": "apps/v4/registry/styles/style-luma.css",
+      "generated": false
+    },
+    "style-lyra.css": {
+      "source": "apps/v4/registry/styles/style-lyra.css",
+      "generated": false
+    },
+    "style-maia.css": {
+      "source": "apps/v4/registry/styles/style-maia.css",
+      "generated": false
+    },
+    "style-mira.css": {
+      "source": "apps/v4/registry/styles/style-mira.css",
+      "generated": false
+    },
+    "style-nova.css": {
+      "source": "apps/v4/registry/styles/style-nova.css",
+      "generated": false
+    },
+    "style-sera.css": {
+      "source": "apps/v4/registry/styles/style-sera.css",
+      "generated": false
+    },
+    "style-vega.css": {
+      "source": "apps/v4/registry/styles/style-vega.css",
+      "generated": false
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/* opsis component-level CN overrides.
+ *
+ * style-nova.css and style-mira.css are vendored from shadcn — never edit them.
+ * Overrides needed by opsis components themselves live here.
+ */
+
+.style-nova {
+  /* Checkbox indeterminate state — match the checked styling from cn-checkbox */
+  .cn-checkbox[data-state=indeterminate] {
+    @apply bg-primary text-primary-foreground border-primary;
+  }
+
+  /* Radio group: ring+dot indicator instead of Nova's filled disc.
+   * CN fills the item with bg-primary on checked; we revert to
+   * border-only so a CSS dot provides the indicator. */
+  .opsis-radio-group-item {
+    @apply border text-primary;
+    &[data-checked] {
+      @apply bg-transparent text-primary;
+    }
+    &:is(.dark *)[data-checked] {
+      @apply bg-transparent;
+    }
+  }
+}
+
+.style-mira {
+  .cn-checkbox[data-state=indeterminate] {
+    @apply bg-primary text-primary-foreground border-primary;
+  }
+
+  /* Radio group: ring+dot indicator (same override as Nova) */
+  .opsis-radio-group-item {
+    @apply border text-primary;
+    &[data-checked] {
+      @apply bg-transparent text-primary;
+    }
+    &:is(.dark *)[data-checked] {
+      @apply bg-transparent;
+    }
+  }
+}

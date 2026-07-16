@@ -1,0 +1,599 @@
+{
+  "$schema": "Intentional opsis additions — classes in Rust constants that differ from upstream shadcn/ui TSX. The drift detector reads this file and reports these as 'acknowledged' rather than unexplained drift.",
+
+  "avatar": {
+    "AVATAR_BASE": {
+      "classes": ["group/avatar", "isolate"],
+      "reason": "group/avatar: HTML-only Tailwind marker enabling group-data-[size=*]/avatar: on children. isolate: creates stacking context so z-index of image/fallback doesn't leak."
+    },
+    "AVATAR_IMAGE_BASE": {
+      "classes": ["relative", "z-10", "object-cover"],
+      "reason": "No Radix portal — image and fallback are siblings. relative + z-10 ensures image renders above fallback. object-cover for aspect-ratio fill."
+    },
+    "AVATAR_FALLBACK_BASE": {
+      "classes": ["absolute", "inset-0"],
+      "reason": "No Radix show/hide primitive — fallback is absolutely positioned behind the image, hidden by z-index when image loads."
+    },
+    "AVATAR_BADGE_BASE": {
+      "classes": [
+        "group-data-[size=sm]/avatar:size-2",
+        "group-data-[size=sm]/avatar:[&>svg]:hidden",
+        "group-data-[size=default]/avatar:size-2.5",
+        "group-data-[size=default]/avatar:[&>svg]:size-2",
+        "group-data-[size=lg]/avatar:size-3",
+        "group-data-[size=lg]/avatar:[&>svg]:size-2"
+      ],
+      "reason": "Responsive badge sizing per avatar size. Upstream has these in TSX but defaults extraction doesn't capture them because they're in a separate sub-component."
+    },
+    "AVATAR_GROUP_BASE": {
+      "classes": ["group/avatar-group"],
+      "reason": "HTML-only Tailwind marker enabling group-has-data-[size=*]/avatar-group: on AvatarGroupCount."
+    }
+  },
+
+  "dialog": {
+    "OVERLAY_BASE": {
+      "classes": ["absolute", "inset-0"],
+      "reason": "Overlay is inside a fixed wrapper div (not standalone like upstream Radix portal). Uses absolute positioning within the fixed container."
+    },
+    "CONTENT_BASE": {
+      "classes": ["relative", "top-auto", "left-auto", "[translate:none]", "group/dialog-content"],
+      "reason": "relative: anchors the absolute-positioned close button to content box. top-auto left-auto [translate:none]: overrides upstream CSS centering (top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]) because opsis uses JS positioning. Critically, [translate:none] avoids creating a CSS containing block that would break position:fixed descendants (e.g. Select popups inside Dialog). group/dialog-content: HTML-only marker for targeting descendants."
+    }
+  },
+
+  "switch": {
+    "SWITCH_BASE": {
+      "classes": ["peer", "group/switch"],
+      "reason": "HTML-only Tailwind markers. peer: enables peer-checked: selectors on siblings. group/switch: enables group-data-[size=*]/switch: on the thumb child."
+    },
+    "THUMB_BASE": {
+      "classes": ["pointer-events-none", "block", "ring-0", "transition-transform"],
+      "reason": "Structural classes for the thumb element. pointer-events-none: clicks pass through to switch. block/ring-0/transition-transform: rendering behavior not covered by CN or defaults."
+    }
+  },
+
+  "scroll-area": {
+    "SCROLL_AREA_BASE": {
+      "classes": ["size-full", "rounded-[inherit]", "thin-scrollbar"],
+      "reason": "Opsis uses native scrolling (not a JS scrollbar like upstream Radix). size-full + rounded-[inherit]: structural for container fill. thin-scrollbar: opsis custom CSS utility for auto-hiding scrollbar."
+    }
+  },
+
+  "tabs": {
+    "TABS_BASE": {
+      "classes": ["group/tabs", "flex", "data-horizontal:flex-col"],
+      "reason": "group/tabs: HTML-only marker for group-data-*/tabs: on children. flex + data-horizontal:flex-col: opsis orientation support (upstream doesn't have vertical tabs as a first-class feature)."
+    },
+    "TABS_LIST_BASE": {
+      "classes": [
+        "group/tabs-list",
+        "inline-flex", "w-fit", "items-center", "justify-center",
+        "text-muted-foreground",
+        "group-data-vertical/tabs:h-fit",
+        "group-data-vertical/tabs:flex-col"
+      ],
+      "reason": "group/tabs-list: HTML-only marker. Layout and vertical orientation support. text-muted-foreground may be covered by defaults but kept for safety."
+    },
+    "TABS_TRIGGER_BASE": {
+      "classes": [
+        "relative", "inline-flex", "h-[calc(100%-1px)]", "flex-1",
+        "items-center", "justify-center", "whitespace-nowrap",
+        "text-foreground/60", "transition-all",
+        "group-data-vertical/tabs:w-full", "group-data-vertical/tabs:justify-start",
+        "hover:text-foreground",
+        "focus-visible:border-ring", "focus-visible:ring-[3px]", "focus-visible:ring-ring/50",
+        "focus-visible:outline-1", "focus-visible:outline-ring",
+        "disabled:pointer-events-none", "disabled:opacity-50",
+        "dark:text-muted-foreground", "dark:hover:text-foreground",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0",
+        "group-data-[variant=line]/tabs-list:bg-transparent",
+        "group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "dark:group-data-[variant=line]/tabs-list:data-active:border-transparent",
+        "dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "data-active:bg-background", "data-active:text-foreground",
+        "dark:data-active:border-input", "dark:data-active:bg-input/30",
+        "dark:data-active:text-foreground",
+        "after:absolute", "after:bg-foreground", "after:opacity-0", "after:transition-opacity",
+        "group-data-horizontal/tabs:after:inset-x-0",
+        "group-data-horizontal/tabs:after:bottom-[-5px]",
+        "group-data-horizontal/tabs:after:h-0.5",
+        "group-data-vertical/tabs:after:inset-y-0",
+        "group-data-vertical/tabs:after:-right-1",
+        "group-data-vertical/tabs:after:w-0.5",
+        "group-data-[variant=line]/tabs-list:data-active:after:opacity-100"
+      ],
+      "reason": "Full trigger implementation. Upstream uses cva() for base + variants; opsis flattens to single constant with data-active/variant/orientation selectors. Includes vertical orientation support, line variant after-pseudo, and all interactive states."
+    },
+    "TABS_CONTENT_BASE": {
+      "classes": ["flex-1", "outline-none"],
+      "reason": "Structural: flex-1 fills remaining space, outline-none for focus management."
+    }
+  },
+
+  "progress": {
+    "PROGRESS_INDICATOR_BASE": {
+      "classes": ["h-full", "w-full", "flex-1", "transition-all"],
+      "reason": "Structural classes for the fill bar. h-full + w-full: fills container. flex-1: flexible sizing. transition-all: smooth value changes."
+    }
+  },
+
+  "table": {
+    "TABLE_HEAD_BASE": {
+      "classes": ["[&>[role=checkbox]]:translate-y-[2px]"],
+      "reason": "Upstream class for aligning checkboxes in table headers. Present in upstream TSX but not captured by defaults extraction."
+    },
+    "TABLE_CELL_BASE": {
+      "classes": ["[&>[role=checkbox]]:translate-y-[2px]"],
+      "reason": "Upstream class for aligning checkboxes in table cells. Present in upstream TSX but not captured by defaults extraction."
+    }
+  },
+
+  "checkbox": {
+    "INDICATOR_BASE": {
+      "classes": ["grid", "place-content-center", "text-current", "pointer-events-none"],
+      "reason": "Structural: centers the check/indeterminate icon inside the checkbox. pointer-events-none: clicks pass through to the checkbox input."
+    }
+  },
+
+  "radio-group": {
+    "RADIO_GROUP_ITEM_BASE": {
+      "classes": [
+        "opsis-radio-group-item",
+        "shrink-0", "shadow-xs",
+        "transition-[color,box-shadow]", "outline-none",
+        "disabled:cursor-not-allowed", "disabled:opacity-50"
+      ],
+      "reason": "opsis-radio-group-item: custom CSS override class. Structural + interactive state classes. Upstream uses Radix RadioGroup.Item which handles these internally."
+    },
+    "RADIO_GROUP_INDICATOR_BASE": {
+      "classes": ["flex", "items-center", "justify-center", "size-full"],
+      "reason": "Upstream uses Radix RadioGroup.Indicator with internal styling. We use flexbox centering to position the dot. CN's cn-radio-group-indicator has size-4 which overflows; we use size-full instead."
+    },
+    "RADIO_GROUP_INDICATOR_ICON_BASE": {
+      "classes": ["size-2", "rounded-full", "bg-primary"],
+      "reason": "The visible dot. Upstream uses an inline SVG circle; we use a CSS circle for simplicity."
+    }
+  },
+
+  "sheet": {
+    "OVERLAY_BASE": {
+      "classes": ["fixed", "inset-0", "z-50"],
+      "reason": "Structural positioning for the sheet overlay backdrop. Upstream Radix portal handles z-index; we need it explicit."
+    },
+    "CONTENT_BASE": {
+      "classes": ["outline-none", "duration-300"],
+      "reason": "outline-none: focus management. duration-300: slide animation duration (upstream uses CSS animation; we use transition)."
+    },
+    "HEADER_BASE": {
+      "classes": ["flex", "flex-col"],
+      "reason": "Structural layout for header content stacking."
+    },
+    "FOOTER_BASE": {
+      "classes": ["mt-auto", "flex", "flex-col"],
+      "reason": "mt-auto: pushes footer to bottom of sheet. flex-col: stacks footer content."
+    }
+  },
+
+  "input-group": {
+    "INPUT_GROUP_BASE": {
+      "classes": ["group/input-group", "relative", "flex", "w-full", "items-center", "min-w-0", "outline-none", "has-[>textarea]:h-auto"],
+      "reason": "group/input-group: HTML-only marker for child styling. Structural layout. has-[>textarea]:h-auto: auto-height when containing textarea."
+    },
+    "INPUT_GROUP_ADDON_BASE": {
+      "classes": ["flex", "cursor-text", "items-center", "justify-center", "select-none"],
+      "reason": "Structural layout and interaction for addon elements."
+    },
+    "INPUT_GROUP_BUTTON_BASE": {
+      "classes": ["flex", "items-center", "shadow-none"],
+      "reason": "Structural layout. shadow-none: removes button shadow to integrate with input group border."
+    },
+    "INPUT_GROUP_TEXT_BASE": {
+      "classes": ["flex", "items-center", "[&_svg]:pointer-events-none"],
+      "reason": "Structural layout. SVG pointer-events-none: clicks pass through icons to the input."
+    },
+    "TEXTAREA_BASE": {
+      "classes": ["flex", "field-sizing-content", "min-h-16", "w-full", "outline-none", "placeholder:text-muted-foreground", "disabled:cursor-not-allowed"],
+      "reason": "field-sizing-content: CSS intrinsic sizing (auto-grow textarea). min-h-16: minimum height. Remaining are structural/interactive classes not in CN."
+    }
+  },
+
+  "dropdown-menu": {
+    "DROPDOWN_CONTENT_BASE": {
+      "classes": [
+        "z-50", "min-w-[8rem]",
+        "data-[state=open]:animate-in", "data-[state=open]:fade-in-0", "data-[state=open]:zoom-in-95",
+        "data-[side=bottom]:slide-in-from-top-2",
+        "data-[side=left]:slide-in-from-right-2",
+        "data-[side=right]:slide-in-from-left-2",
+        "data-[side=top]:slide-in-from-bottom-2"
+      ],
+      "reason": "Animation and positioning. Upstream Radix handles z-index and has built-in animations; we apply them via Tailwind classes."
+    },
+    "DROPDOWN_ITEM_BASE": {
+      "classes": [
+        "relative", "flex", "items-center", "cursor-default",
+        "select-none", "outline-hidden",
+        "data-[disabled]:pointer-events-none", "data-[disabled]:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Structural + interactive. Upstream Radix DropdownMenu.Item provides these behaviors internally."
+    },
+    "DROPDOWN_CHECKBOX_ITEM_BASE": {
+      "classes": [
+        "relative", "flex", "cursor-default",
+        "select-none", "outline-hidden",
+        "data-[disabled]:pointer-events-none", "data-[disabled]:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Same as DROPDOWN_ITEM_BASE — Radix primitive behaviors replicated in CSS."
+    },
+    "DROPDOWN_SUB_TRIGGER_BASE": {
+      "classes": [
+        "relative", "flex", "cursor-default",
+        "select-none", "outline-hidden",
+        "data-[disabled]:pointer-events-none", "data-[disabled]:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Same as DROPDOWN_ITEM_BASE — Radix primitive behaviors replicated in CSS."
+    },
+    "DROPDOWN_SUB_CONTENT_BASE": {
+      "classes": ["z-50", "min-w-[8rem]", "overflow-hidden"],
+      "reason": "Structural for floating submenu panel. Upstream Radix handles portal z-index."
+    },
+    "DROPDOWN_RADIO_ITEM_BASE": {
+      "classes": [
+        "relative", "flex", "cursor-default",
+        "select-none", "outline-hidden",
+        "data-[disabled]:pointer-events-none", "data-[disabled]:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Same as DROPDOWN_ITEM_BASE — Radix primitive behaviors replicated in CSS."
+    }
+  },
+
+  "select": {
+    "SELECT_TRIGGER_BASE": {
+      "classes": [
+        "flex", "w-full", "items-center", "justify-between",
+        "whitespace-nowrap", "shadow-xs",
+        "outline-none",
+        "disabled:cursor-not-allowed", "disabled:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Structural + interactive. Upstream Radix Select.Trigger provides layout and disabled states internally."
+    },
+    "SELECT_CONTENT_BASE": {
+      "classes": ["z-50", "max-h-72", "overflow-x-hidden", "overflow-y-auto"],
+      "reason": "Structural for dropdown panel. z-50: stacking. max-h-72 + overflow: scrollable content area."
+    },
+    "SELECT_ITEM_BASE": {
+      "classes": [
+        "relative", "flex", "w-full", "cursor-default", "items-center",
+        "outline-hidden", "select-none",
+        "data-[disabled]:pointer-events-none", "data-[disabled]:opacity-50",
+        "[&_svg]:pointer-events-none", "[&_svg]:shrink-0"
+      ],
+      "reason": "Structural + interactive. Upstream Radix Select.Item provides these behaviors internally."
+    },
+    "SELECT_SEPARATOR_BASE": {
+      "classes": ["pointer-events-none"],
+      "reason": "Prevents interaction with decorative separator."
+    }
+  },
+
+  "field": {
+    "FIELD_SET_BASE": {
+      "classes": ["flex", "flex-col"],
+      "reason": "Structural layout for fieldset stacking."
+    },
+    "FIELD_GROUP_BASE": {
+      "classes": ["group/field-group", "@container/field-group", "flex", "w-full", "flex-col"],
+      "reason": "group/field-group: HTML-only marker. @container/field-group: container query context for responsive field layout. Structural flex column."
+    },
+    "FIELD_BASE": {
+      "classes": ["group/field", "flex", "w-full", "has-[[role=checkbox]]:cursor-pointer", "has-[[role=radio]]:cursor-pointer"],
+      "reason": "group/field: HTML-only marker for child styling. Structural flex. has-[] selectors: clicking the field label area toggles checkbox/radio."
+    },
+    "FIELD_CONTENT_BASE": {
+      "classes": ["group/field-content", "flex", "flex-1", "flex-col", "leading-snug"],
+      "reason": "group/field-content: HTML-only marker. Structural flex column for content stacking."
+    },
+    "FIELD_LABEL_BASE": {
+      "classes": [
+        "group/field-label", "peer/field-label",
+        "w-fit", "leading-snug",
+        "has-[>[data-slot=field]]:w-full",
+        "has-[>[data-slot=field]]:flex-col"
+      ],
+      "reason": "group/field-label + peer/field-label: HTML-only markers. has-[] selectors: when label wraps a nested field, it expands to full width."
+    },
+    "FIELD_TITLE_BASE": {
+      "classes": ["flex", "w-fit", "items-center", "leading-snug"],
+      "reason": "Structural layout for field title with inline icon support."
+    },
+    "FIELD_DESCRIPTION_BASE": {
+      "classes": [
+        "leading-normal", "font-normal",
+        "group-has-[[data-orientation=horizontal]]/field:text-balance",
+        "last:mt-0", "nth-last-2:-mt-1",
+        "[&>a]:underline", "[&>a]:underline-offset-4", "[&>a:hover]:text-primary"
+      ],
+      "reason": "Typography and spacing. text-balance for horizontal fields. Negative margins for tight stacking. Link styling within descriptions."
+    },
+    "FIELD_SEPARATOR_BASE": {
+      "classes": ["relative"],
+      "reason": "Positioning context for separator content overlay."
+    },
+    "FIELD_SEPARATOR_CONTENT_BASE": {
+      "classes": ["relative", "mx-auto", "block", "w-fit", "bg-background"],
+      "reason": "Centered separator label with background to mask the separator line."
+    },
+    "FIELD_ERROR_BASE": {
+      "classes": ["font-normal"],
+      "reason": "Override default font weight for error messages."
+    }
+  },
+
+  "item": {
+    "ITEM_BASE": {
+      "classes": [
+        "group/item"
+      ],
+      "reason": "group/item: HTML-only Tailwind marker for group-data-*/item: on children."
+    },
+    "ITEM_MEDIA_BASE": {
+      "classes": ["flex", "shrink-0", "items-center", "justify-center", "[&_svg]:pointer-events-none"],
+      "reason": "Structural layout for media slot. SVG pointer-events pass-through."
+    },
+    "ITEM_CONTENT_BASE": {
+      "classes": ["flex", "flex-1", "flex-col", "[&+[data-slot=item-content]]:flex-none"],
+      "reason": "Structural layout. Adjacent sibling selector prevents multiple content slots from both expanding."
+    },
+    "ITEM_TITLE_BASE": {
+      "classes": ["flex", "w-fit", "items-center"],
+      "reason": "Structural layout for title with inline icon support."
+    },
+    "ITEM_DESCRIPTION_BASE": {
+      "classes": [
+        "line-clamp-2", "font-normal", "text-balance",
+        "[&>a]:underline", "[&>a]:underline-offset-4", "[&>a:hover]:text-primary"
+      ],
+      "reason": "Typography: 2-line clamp, balanced text. Link styling within descriptions."
+    },
+    "ITEM_ACTIONS_BASE": {
+      "classes": ["flex", "items-center"],
+      "reason": "Structural layout for action buttons."
+    },
+    "ITEM_HEADER_BASE": {
+      "classes": ["flex", "basis-full", "items-center", "justify-between"],
+      "reason": "Structural layout spanning full width."
+    },
+    "ITEM_FOOTER_BASE": {
+      "classes": ["flex", "basis-full", "items-center", "justify-between"],
+      "reason": "Structural layout spanning full width."
+    },
+    "ITEM_GROUP_BASE": {
+      "classes": ["group/item-group", "flex", "flex-col"],
+      "reason": "group/item-group: HTML-only marker. Structural flex column."
+    }
+  },
+
+  "popover": {
+    "POPOVER_CONTENT_BASE": {
+      "classes": ["z-50", "w-72", "outline-hidden"],
+      "reason": "Structural for floating panel. z-50: stacking context. w-72: default width. outline-hidden: focus management."
+    }
+  },
+
+  "tooltip": {
+    "TOOLTIP_CONTENT_BASE": {
+      "classes": ["z-50", "w-fit", "text-balance", "bg-foreground", "text-background"],
+      "reason": "Structural + appearance for tooltip bubble. Upstream Radix Tooltip handles z-index and coloring internally."
+    }
+  },
+
+  "toast": {
+    "TOASTER_BASE": {
+      "classes": [
+        "fixed", "bottom-0", "right-0", "z-[100]",
+        "flex", "max-h-screen", "w-full", "flex-col-reverse", "gap-2", "p-4",
+        "sm:max-w-[420px]"
+      ],
+      "reason": "Toaster container positioning. Upstream uses Sonner library with its own positioning; opsis implements it in pure Leptos."
+    },
+    "TOAST_BASE": {
+      "classes": [
+        "group", "pointer-events-auto", "relative", "flex", "w-full",
+        "items-start", "gap-3", "overflow-hidden", "border",
+        "bg-popover", "p-4", "text-popover-foreground", "shadow-lg"
+      ],
+      "reason": "Full toast appearance. Upstream delegates to Sonner library; opsis implements toast styling directly. group: HTML-only marker for close button hover."
+    }
+  },
+
+  "breadcrumb": {
+    "BREADCRUMB_LIST_BASE": {
+      "classes": ["flex", "flex-wrap", "items-center", "break-words", "sm:gap-2.5"],
+      "reason": "Structural layout with responsive gap."
+    },
+    "BREADCRUMB_ITEM_BASE": {
+      "classes": ["inline-flex", "items-center"],
+      "reason": "Structural layout for inline items."
+    },
+    "BREADCRUMB_ELLIPSIS_BASE": {
+      "classes": ["flex", "items-center", "justify-center"],
+      "reason": "Structural centering for ellipsis icon."
+    }
+  },
+
+  "button-group": {
+    "BUTTON_GROUP_BASE": {
+      "classes": [
+        "flex", "w-fit", "items-stretch",
+        "[&>*]:focus-visible:relative", "[&>*]:focus-visible:z-10",
+        "[&>input]:flex-1"
+      ],
+      "reason": "Structural layout. Child combinators: focus z-index so focus rings aren't clipped by siblings. Input flex-1 for flexible input width."
+    },
+    "BUTTON_GROUP_TEXT_BASE": {
+      "classes": ["flex", "items-center", "shadow-xs", "[&_svg]:pointer-events-none"],
+      "reason": "Structural layout. shadow-xs: subtle depth. SVG pointer-events pass-through."
+    },
+    "BUTTON_GROUP_SEPARATOR_BASE": {
+      "classes": ["relative", "m-0!", "self-stretch", "data-[orientation=vertical]:h-auto"],
+      "reason": "Structural. m-0!: override parent gap. self-stretch: full height. Orientation-aware height."
+    }
+  },
+
+  "sidebar": {
+    "SIDEBAR_WRAPPER_BASE": {
+      "classes": ["group/sidebar-wrapper", "flex", "min-h-svh", "w-full", "has-data-[variant=inset]:bg-sidebar"],
+      "reason": "group/sidebar-wrapper: HTML-only marker. Structural full-viewport layout. has-[]: conditional background for inset variant."
+    },
+    "SIDEBAR_PEER_BASE": {
+      "classes": ["group", "peer", "hidden", "text-sidebar-foreground", "md:block"],
+      "reason": "group + peer: HTML-only markers for sibling styling. hidden/md:block: responsive visibility. Full custom implementation (no upstream equivalent)."
+    },
+    "SIDEBAR_GAP_BASE": {
+      "classes": ["relative", "w-(--sidebar-width)", "bg-transparent",
+        "group-data-[collapsible=offcanvas]:w-0", "group-data-[side=right]:rotate-180"],
+      "reason": "Structural spacer that reserves width for the fixed sidebar. Responsive to collapsible state."
+    },
+    "SIDEBAR_CONTAINER_BASE": {
+      "classes": [
+        "fixed", "inset-y-0", "z-10", "hidden", "h-svh", "w-(--sidebar-width)",
+        "transition-[left,right,width]", "duration-200", "ease-linear", "md:flex"
+      ],
+      "reason": "Structural fixed positioning for the sidebar container. Responsive visibility and smooth transitions."
+    },
+    "SIDEBAR_INNER_BASE": {
+      "classes": ["flex", "h-full", "w-full", "flex-col"],
+      "reason": "Structural full-height flex column for sidebar content."
+    },
+    "SIDEBAR_RAIL_BASE": {
+      "classes": [
+        "absolute", "inset-y-0", "z-20", "hidden", "w-4", "-translate-x-1/2",
+        "transition-all", "ease-linear",
+        "group-data-[side=left]:-right-4", "group-data-[side=right]:left-0",
+        "after:absolute", "after:inset-y-0", "after:left-1/2", "after:w-[2px]",
+        "in-data-[side=left]:cursor-w-resize", "in-data-[side=right]:cursor-e-resize",
+        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize",
+        "[[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+        "group-data-[collapsible=offcanvas]:translate-x-0",
+        "group-data-[collapsible=offcanvas]:after:left-full",
+        "hover:group-data-[collapsible=offcanvas]:bg-sidebar",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        "sm:flex"
+      ],
+      "reason": "Full sidebar rail implementation. Complex positioning, cursors, pseudo-elements, and collapsible state handling. No upstream CSS equivalent — upstream uses JS-driven resize."
+    },
+    "SIDEBAR_INSET_BASE": {
+      "classes": ["relative", "flex", "w-full", "flex-1", "flex-col", "bg-background"],
+      "reason": "Structural layout for the main content area next to sidebar."
+    },
+    "SIDEBAR_HEADER_BASE": {
+      "classes": ["flex", "flex-col"],
+      "reason": "Structural flex column for sidebar header."
+    },
+    "SIDEBAR_FOOTER_BASE": {
+      "classes": ["flex", "flex-col"],
+      "reason": "Structural flex column for sidebar footer."
+    },
+    "SIDEBAR_SEPARATOR_BASE": {
+      "classes": ["w-auto"],
+      "reason": "Override default separator width to span sidebar."
+    },
+    "SIDEBAR_CONTENT_BASE": {
+      "classes": [
+        "flex", "min-h-0", "flex-1", "flex-col", "overflow-auto",
+        "group-data-[collapsible=icon]:overflow-hidden"
+      ],
+      "reason": "Structural scrollable content area. Hides overflow when collapsed to icon-only mode."
+    },
+    "SIDEBAR_GROUP_BASE": {
+      "classes": ["relative", "flex", "w-full", "min-w-0", "flex-col"],
+      "reason": "Structural flex column for sidebar groups."
+    },
+    "SIDEBAR_GROUP_LABEL_BASE": {
+      "classes": ["flex", "shrink-0", "items-center", "outline-hidden"],
+      "reason": "Structural layout. outline-hidden: no focus ring on label."
+    },
+    "SIDEBAR_GROUP_ACTION_BASE": {
+      "classes": [
+        "flex", "aspect-square", "items-center", "justify-center",
+        "outline-hidden", "transition-transform",
+        "after:absolute", "after:-inset-2", "md:after:hidden",
+        "group-data-[collapsible=icon]:hidden"
+      ],
+      "reason": "Structural layout with touch target expansion via after pseudo-element. Hidden when sidebar is collapsed to icons."
+    },
+    "SIDEBAR_GROUP_CONTENT_BASE": {
+      "classes": ["w-full"],
+      "reason": "Full width content area."
+    },
+    "SIDEBAR_MENU_BASE": {
+      "classes": ["flex", "w-full", "min-w-0", "flex-col"],
+      "reason": "Structural flex column for menu items."
+    },
+    "SIDEBAR_MENU_ITEM_BASE": {
+      "classes": ["group/menu-item", "relative"],
+      "reason": "group/menu-item: HTML-only marker for child action button positioning. relative: positioning context."
+    },
+    "SIDEBAR_MENU_BUTTON_BASE": {
+      "classes": [
+        "peer/menu-button", "flex", "w-full", "items-center",
+        "overflow-hidden", "text-left", "outline-hidden",
+        "disabled:pointer-events-none", "disabled:opacity-50",
+        "aria-disabled:pointer-events-none", "aria-disabled:opacity-50",
+        "[&>span:last-child]:truncate", "[&>svg]:size-4", "[&>svg]:shrink-0"
+      ],
+      "reason": "peer/menu-button: HTML-only marker. Structural layout with text truncation and icon sizing. Disabled/aria-disabled states."
+    },
+    "SIDEBAR_MENU_ACTION_BASE": {
+      "classes": [
+        "flex", "items-center", "justify-center",
+        "outline-hidden", "transition-transform",
+        "after:absolute", "after:-inset-2", "md:after:hidden",
+        "group-data-[collapsible=icon]:hidden"
+      ],
+      "reason": "Action button overlay. Touch target expansion. Hidden when collapsed."
+    },
+    "SIDEBAR_MENU_BADGE_BASE": {
+      "classes": ["tabular-nums", "select-none"],
+      "reason": "tabular-nums: consistent number widths for counters. select-none: prevent text selection."
+    },
+    "SIDEBAR_MENU_SKELETON_BASE": {
+      "classes": ["flex", "items-center"],
+      "reason": "Structural layout for loading skeleton."
+    },
+    "SIDEBAR_MENU_SUB_BASE": {
+      "classes": ["flex", "min-w-0", "flex-col"],
+      "reason": "Structural flex column for sub-menu items."
+    },
+    "SIDEBAR_MENU_SUB_ITEM_BASE": {
+      "classes": ["group/menu-sub-item", "relative"],
+      "reason": "group/menu-sub-item: HTML-only marker. relative: positioning context."
+    },
+    "SIDEBAR_MENU_SUB_BUTTON_BASE": {
+      "classes": [
+        "flex", "min-w-0", "-translate-x-px", "items-center",
+        "overflow-hidden", "outline-hidden",
+        "disabled:pointer-events-none", "disabled:opacity-50",
+        "aria-disabled:pointer-events-none", "aria-disabled:opacity-50",
+        "[&>span:last-child]:truncate", "[&>svg]:shrink-0",
+        "group-data-[collapsible=icon]:hidden"
+      ],
+      "reason": "Structural layout with text truncation. Disabled states. Hidden when collapsed to icons."
+    },
+    "SIDEBAR_TRIGGER_BASE": {
+      "classes": [
+        "size-7", "shrink-0", "items-center", "justify-center", "rounded-md",
+        "hover:bg-accent", "hover:text-accent-foreground",
+        "focus-visible:outline-none", "focus-visible:ring-2", "focus-visible:ring-ring"
+      ],
+      "reason": "Full trigger button styling. No upstream CN class — opsis custom implementation."
+    }
+  }
+}

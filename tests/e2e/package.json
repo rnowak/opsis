@@ -1,0 +1,19 @@
+{
+  "name": "leptos-opsis-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test --project=firefox",
+    "test:all": "playwright test",
+    "test:headed": "playwright test --project=firefox --headed --workers=1",
+    "test:debug": "playwright test --project=firefox --debug",
+    "test:ui": "playwright test --project=firefox --ui",
+    "report": "playwright show-report",
+    "install-browsers": "playwright install firefox webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@axe-core/playwright": "^4.11.1",
+    "@types/node": "^25.5.0",
+    "typescript": "^6.0.2"
+  }
+}

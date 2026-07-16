@@ -1,0 +1,522 @@
+/*
+ * Auto-generated from upstream shadcn/ui TSX — do not edit manually.
+ * Source: github.com/shadcn-ui/ui (ref: shadcn@4.6.0)
+ * Re-generate with: npm run sync:defaults
+ *
+ * These provide upstream TSX base classes as fallback defaults.
+ * Style CSS (.style-nova .cn-X) overrides via higher specificity within @layer base.
+ *
+ * NOTE: group/name and peer/name markers are excluded — they are HTML-only
+ * class markers that must remain in Rust *_BASE constants.
+ */
+
+/* button.tsx */
+.cn-button {
+  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+}
+
+/* badge.tsx */
+.cn-badge {
+  @apply inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3;
+}
+
+/* card.tsx */
+.cn-card {
+  @apply flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm;
+}
+.cn-card-header {
+  @apply @container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6;
+}
+.cn-card-title {
+  @apply leading-none font-semibold;
+}
+.cn-card-description {
+  @apply text-sm text-muted-foreground;
+}
+.cn-card-action {
+  @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
+}
+.cn-card-content {
+  @apply px-6;
+}
+.cn-card-footer {
+  @apply flex items-center px-6 [.border-t]:pt-6;
+}
+
+/* avatar.tsx */
+/* HTML-only markers kept in Rust: group/avatar */
+.cn-avatar {
+  @apply relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6;
+}
+.cn-avatar-image {
+  @apply aspect-square size-full;
+}
+.cn-avatar-fallback {
+  @apply flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs;
+}
+.cn-avatar-badge {
+  @apply absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background select-none group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2 group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2;
+}
+/* HTML-only markers kept in Rust: group/avatar-group */
+.cn-avatar-group {
+  @apply flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background;
+}
+.cn-avatar-group-count {
+  @apply relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3;
+}
+
+/* separator.tsx */
+.cn-separator {
+  @apply shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px;
+}
+
+/* dropdown-menu.tsx */
+.cn-dropdown-menu-content {
+  @apply z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95;
+}
+.cn-dropdown-menu-item {
+  @apply relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!;
+}
+.cn-dropdown-menu-checkbox-item {
+  @apply relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+}
+.cn-dropdown-menu-radio-item {
+  @apply relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+}
+.cn-dropdown-menu-label {
+  @apply px-2 py-1.5 text-sm font-medium data-[inset]:pl-8;
+}
+.cn-dropdown-menu-separator {
+  @apply -mx-1 my-1 h-px bg-border;
+}
+.cn-dropdown-menu-shortcut {
+  @apply ml-auto text-xs tracking-widest text-muted-foreground;
+}
+.cn-dropdown-menu-sub-trigger {
+  @apply flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[inset]:pl-8 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground;
+}
+.cn-dropdown-menu-sub-content {
+  @apply z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95;
+}
+
+/* breadcrumb.tsx */
+.cn-breadcrumb-list {
+  @apply flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5;
+}
+.cn-breadcrumb-item {
+  @apply inline-flex items-center gap-1.5;
+}
+.cn-breadcrumb-link {
+  @apply transition-colors hover:text-foreground;
+}
+.cn-breadcrumb-page {
+  @apply font-normal text-foreground;
+}
+.cn-breadcrumb-separator {
+  @apply [&>svg]:size-3.5;
+}
+.cn-breadcrumb-ellipsis {
+  @apply flex size-9 items-center justify-center;
+}
+
+/* button-group.tsx */
+.cn-button-group {
+  @apply flex w-fit items-stretch has-[>[data-slot=button-group]]:gap-2 [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1;
+}
+.cn-button-group-separator {
+  @apply relative m-0! self-stretch bg-input data-[orientation=vertical]:h-auto;
+}
+
+/* item.tsx */
+/* HTML-only markers kept in Rust: group/item-group */
+.cn-item-group {
+  @apply flex flex-col;
+}
+.cn-item-separator {
+  @apply my-0;
+}
+/* HTML-only markers kept in Rust: group/item */
+.cn-item {
+  @apply flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50;
+}
+.cn-item-media {
+  @apply flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&_svg]:pointer-events-none;
+}
+.cn-item-content {
+  @apply flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none;
+}
+.cn-item-title {
+  @apply flex w-fit items-center gap-2 text-sm leading-snug font-medium;
+}
+.cn-item-description {
+  @apply line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
+}
+.cn-item-actions {
+  @apply flex items-center gap-2;
+}
+.cn-item-header {
+  @apply flex basis-full items-center justify-between gap-2;
+}
+.cn-item-footer {
+  @apply flex basis-full items-center justify-between gap-2;
+}
+
+/* progress.tsx */
+.cn-progress {
+  @apply relative h-2 w-full overflow-hidden rounded-full bg-primary/20;
+}
+.cn-progress-indicator {
+  @apply h-full w-full flex-1 bg-primary transition-all;
+}
+
+/* label.tsx */
+.cn-label {
+  @apply flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50;
+}
+
+/* field.tsx */
+.cn-field-set {
+  @apply flex flex-col gap-6 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3;
+}
+.cn-field-legend {
+  @apply mb-3 font-medium data-[variant=legend]:text-base data-[variant=label]:text-sm;
+}
+/* HTML-only markers kept in Rust: group/field-group */
+.cn-field-group {
+  @apply @container/field-group flex w-full flex-col gap-7 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4;
+}
+/* HTML-only markers kept in Rust: group/field */
+.cn-field {
+  @apply flex w-full gap-3 data-[invalid=true]:text-destructive;
+}
+/* HTML-only markers kept in Rust: group/field-content */
+.cn-field-content {
+  @apply flex flex-1 flex-col gap-1.5 leading-snug;
+}
+/* HTML-only markers kept in Rust: group/field-label peer/field-label */
+.cn-field-label {
+  @apply flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10;
+}
+.cn-field-description {
+  @apply text-sm leading-normal font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
+}
+.cn-field-separator {
+  @apply relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2;
+}
+.cn-field-separator-content {
+  @apply relative mx-auto block w-fit bg-background px-2 text-muted-foreground;
+}
+.cn-field-error {
+  @apply text-sm font-normal text-destructive;
+}
+
+/* input.tsx */
+.cn-input {
+  @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40;
+}
+
+/* input-group.tsx */
+/* HTML-only markers kept in Rust: group/input-group */
+.cn-input-group {
+  @apply relative flex w-full items-center rounded-md border border-input shadow-xs transition-[color,box-shadow] outline-none dark:bg-input/30 h-9 min-w-0 has-[>textarea]:h-auto has-[>[data-align=inline-start]]:[&>input]:pl-2 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40;
+}
+.cn-input-group-addon {
+  @apply flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4;
+}
+.cn-input-group-control {
+  @apply flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent;
+}
+
+/* sidebar.tsx */
+/* HTML-only markers kept in Rust: group/sidebar-wrapper */
+.cn-sidebar-wrapper {
+  @apply flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar;
+}
+.cn-sidebar {
+  @apply flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground;
+}
+.cn-sidebar-gap {
+  @apply relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180;
+}
+.cn-sidebar-container {
+  @apply fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex;
+}
+.cn-sidebar-inner {
+  @apply flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm;
+}
+.cn-sidebar-trigger {
+  @apply size-7;
+}
+.cn-sidebar-rail {
+  @apply absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize [[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar [[data-side=left][data-collapsible=offcanvas]_&]:-right-2 [[data-side=right][data-collapsible=offcanvas]_&]:-left-2;
+}
+.cn-sidebar-inset {
+  @apply relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2;
+}
+.cn-sidebar-input {
+  @apply h-8 w-full bg-background shadow-none;
+}
+.cn-sidebar-header {
+  @apply flex flex-col gap-2 p-2;
+}
+.cn-sidebar-footer {
+  @apply flex flex-col gap-2 p-2;
+}
+.cn-sidebar-separator {
+  @apply mx-2 w-auto bg-sidebar-border;
+}
+.cn-sidebar-content {
+  @apply flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden;
+}
+.cn-sidebar-group {
+  @apply relative flex w-full min-w-0 flex-col p-2;
+}
+.cn-sidebar-group-label {
+  @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0;
+}
+.cn-sidebar-group-action {
+  @apply absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 after:absolute after:-inset-2 md:after:hidden group-data-[collapsible=icon]:hidden;
+}
+.cn-sidebar-group-content {
+  @apply w-full text-sm;
+}
+.cn-sidebar-menu {
+  @apply flex w-full min-w-0 flex-col gap-1;
+}
+/* HTML-only markers kept in Rust: group/menu-item */
+.cn-sidebar-menu-item {
+  @apply relative;
+}
+/* HTML-only markers kept in Rust: peer/menu-button */
+.cn-sidebar-menu-button {
+  @apply flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0;
+}
+.cn-sidebar-menu-action {
+  @apply absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform peer-hover/menu-button:text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 after:absolute after:-inset-2 md:after:hidden peer-data-[size=sm]/menu-button:top-1 peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 group-data-[collapsible=icon]:hidden;
+}
+.cn-sidebar-menu-badge {
+  @apply pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground peer-data-[size=sm]/menu-button:top-1 peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 group-data-[collapsible=icon]:hidden;
+}
+.cn-sidebar-menu-skeleton {
+  @apply flex h-8 items-center gap-2 rounded-md px-2;
+}
+.cn-sidebar-menu-sub {
+  @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5 group-data-[collapsible=icon]:hidden;
+}
+/* HTML-only markers kept in Rust: group/menu-sub-item */
+.cn-sidebar-menu-sub-item {
+  @apply relative;
+}
+.cn-sidebar-menu-sub-button {
+  @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden;
+}
+
+/* dialog.tsx */
+.cn-dialog-overlay {
+  @apply fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0;
+}
+.cn-dialog-content {
+  @apply fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg;
+}
+.cn-dialog-close {
+  @apply absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+}
+.cn-dialog-header {
+  @apply flex flex-col gap-2 text-center sm:text-left;
+}
+.cn-dialog-footer {
+  @apply flex flex-col-reverse gap-2 sm:flex-row sm:justify-end;
+}
+.cn-dialog-title {
+  @apply text-lg leading-none font-semibold;
+}
+.cn-dialog-description {
+  @apply text-sm text-muted-foreground;
+}
+
+/* checkbox.tsx */
+/* HTML-only markers kept in Rust: peer */
+.cn-checkbox {
+  @apply size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary;
+}
+.cn-checkbox-indicator {
+  @apply grid place-content-center text-current transition-none;
+}
+
+/* table.tsx */
+.cn-table-container {
+  @apply relative w-full overflow-x-auto;
+}
+.cn-table {
+  @apply w-full caption-bottom text-sm;
+}
+.cn-table-header {
+  @apply [&_tr]:border-b;
+}
+.cn-table-body {
+  @apply [&_tr:last-child]:border-0;
+}
+.cn-table-footer {
+  @apply border-t bg-muted/50 font-medium [&>tr]:last:border-b-0;
+}
+.cn-table-row {
+  @apply border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted;
+}
+.cn-table-head {
+  @apply h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px];
+}
+.cn-table-cell {
+  @apply p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px];
+}
+.cn-table-caption {
+  @apply mt-4 text-sm text-muted-foreground;
+}
+
+/* select.tsx */
+.cn-select-trigger {
+  @apply flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground;
+}
+.cn-select-content {
+  @apply relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95;
+}
+.cn-select-label {
+  @apply px-2 py-1.5 text-xs text-muted-foreground;
+}
+.cn-select-item {
+  @apply relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2;
+}
+.cn-select-item-indicator {
+  @apply absolute right-2 flex size-3.5 items-center justify-center;
+}
+.cn-select-separator {
+  @apply pointer-events-none -mx-1 my-1 h-px bg-border;
+}
+.cn-select-scroll-up-button {
+  @apply flex cursor-default items-center justify-center py-1;
+}
+.cn-select-scroll-down-button {
+  @apply flex cursor-default items-center justify-center py-1;
+}
+
+/* switch.tsx */
+/* HTML-only markers kept in Rust: peer group/switch */
+.cn-switch {
+  @apply inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80;
+}
+.cn-switch-thumb {
+  @apply pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground;
+}
+
+/* toggle.tsx */
+.cn-toggle {
+  @apply inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,box-shadow] outline-none hover:bg-muted hover:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+}
+
+/* tabs.tsx */
+/* HTML-only markers kept in Rust: group/tabs */
+.cn-tabs {
+  @apply flex gap-2 data-[orientation=horizontal]:flex-col;
+}
+/* HTML-only markers kept in Rust: group/tabs-list */
+.cn-tabs-list {
+  @apply inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none;
+}
+.cn-tabs-trigger {
+  @apply relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100;
+}
+.cn-tabs-content {
+  @apply flex-1 outline-none;
+}
+
+/* scroll-area.tsx */
+.cn-scroll-area {
+  @apply relative;
+}
+.cn-scroll-area-viewport {
+  @apply size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1;
+}
+.cn-scroll-area-scrollbar {
+  @apply flex touch-none p-px transition-colors select-none;
+}
+.cn-scroll-area-thumb {
+  @apply relative flex-1 rounded-full bg-border;
+}
+
+/* radio-group.tsx */
+.cn-radio-group {
+  @apply grid gap-3;
+}
+.cn-radio-group-item {
+  @apply aspect-square size-4 shrink-0 rounded-full border border-input text-primary shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40;
+}
+.cn-radio-group-indicator {
+  @apply relative flex items-center justify-center;
+}
+
+/* sheet.tsx */
+.cn-sheet-overlay {
+  @apply fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0;
+}
+.cn-sheet-content {
+  @apply fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500;
+}
+.cn-sheet-header {
+  @apply flex flex-col gap-1.5 p-4;
+}
+.cn-sheet-footer {
+  @apply mt-auto flex flex-col gap-2 p-4;
+}
+.cn-sheet-title {
+  @apply font-semibold text-foreground;
+}
+.cn-sheet-description {
+  @apply text-sm text-muted-foreground;
+}
+
+/* command.tsx */
+.cn-command {
+  @apply flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground;
+}
+.cn-command-input-wrapper {
+  @apply flex h-9 items-center gap-2 border-b px-3;
+}
+.cn-command-input {
+  @apply flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50;
+}
+.cn-command-list {
+  @apply max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto;
+}
+.cn-command-empty {
+  @apply py-6 text-center text-sm;
+}
+.cn-command-group {
+  @apply overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground;
+}
+.cn-command-separator {
+  @apply -mx-1 h-px bg-border;
+}
+.cn-command-item {
+  @apply relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground;
+}
+.cn-command-shortcut {
+  @apply ml-auto text-xs tracking-widest text-muted-foreground;
+}
+
+/* tooltip.tsx */
+.cn-tooltip-content {
+  @apply z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md bg-foreground px-3 py-1.5 text-xs text-balance text-background fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95;
+}
+
+/* popover.tsx */
+.cn-popover-content {
+  @apply z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95;
+}
+.cn-popover-header {
+  @apply flex flex-col gap-1 text-sm;
+}
+.cn-popover-title {
+  @apply font-medium;
+}
+.cn-popover-description {
+  @apply text-muted-foreground;
+}

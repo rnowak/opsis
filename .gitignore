@@ -1,0 +1,7 @@
+/target/
+/dist/
+/crates/leptos-opsis/dist/
+/node_modules/
+/demo/dist
+/demo/style/dist/
+/demo/target/

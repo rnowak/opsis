@@ -1,0 +1,12 @@
+[package]
+name = "leptos-opsis-demo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+leptos-opsis = { path = "../crates/leptos-opsis", features = ["hydrate"] }
+leptos = { version = "0.8", features = ["csr"] }
+leptos_router = { version = "0.8" }
+leptos_meta = "0.8"
+console_error_panic_hook = "0.1"
+web-sys = { version = "0.3", features = ["Window"] }

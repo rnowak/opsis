@@ -1,0 +1,38 @@
+/* opsis component styles — CN classes (.cn-*) scoped by .style-* on <html> */
+
+/* Upstream TSX defaults — fallback base classes for all components.
+ * Style CN overrides win via higher specificity (.style-nova .cn-X > .cn-X). */
+@import "./defaults.css" layer(base);
+
+/* Style-specific CN overrides */
+@import "./vendored/style-nova.css" layer(base);
+@import "./vendored/style-mira.css" layer(base);
+@import "./vendored/style-lyra.css" layer(base);
+@import "./vendored/style-maia.css" layer(base);
+@import "./vendored/style-luma.css" layer(base);
+@import "./vendored/style-sera.css" layer(base);
+@import "./vendored/style-vega.css" layer(base);
+
+/* opsis component-level CN overrides */
+@import "./overrides.css" layer(base);
+
+/* Default theme variables + base color / accent color themes */
+@import "./vendored/themes.css";
+
+/* shadcn base layer — sets default border/outline colors and text rendering */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  ::selection {
+    @apply bg-selection text-selection-foreground;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* Tell Tailwind to scan opsis Rust source for utility class names */
+@source "../src/**/*.rs";
