@@ -377,4 +377,4 @@ Popups must also stay anchored while open: call `hooks::use_floating_updates(ope
 
 ### IDs
 
-Generate ARIA IDs with `hooks::use_id` (hydration-safe), never module-level counters.
+Generate ARIA IDs with `hooks::use_id`, never module-level counters. Server (`-s{n}`) and browser (`-c{n}`) IDs differ, because suspense content renders in a different order on each side. Where client code pairs an ID with server-rendered markup (`aria-describedby` set from an effect, IDs read back from the DOM), adopt the rendered ID once mounted with `hooks::adopt_rendered_id` (Tooltip, CommandItem). Never call Leptos's `SharedContext::next_id()` from a component: resources and Suspense/Transition boundaries number themselves from that counter, and consuming it shifts their IDs and panics hydration ("expected a marker node").

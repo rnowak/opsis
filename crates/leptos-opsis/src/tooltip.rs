@@ -111,7 +111,7 @@ pub fn TooltipTrigger(children: Children) -> impl IntoView {
         use std::rc::Rc;
         let trigger_ref = ctx.trigger_ref;
         let open = ctx.open;
-        let content_id = ctx.content_id.get_value();
+        let content_id = ctx.content_id;
         Effect::new(move |_| {
             let Some(el) = trigger_ref.get() else {
                 return;
@@ -123,7 +123,7 @@ pub fn TooltipTrigger(children: Children) -> impl IntoView {
             let child = child.unchecked_ref::<web_sys::HtmlElement>().clone();
 
             // Set aria-describedby pointing to the tooltip content
-            let _ = child.set_attribute("aria-describedby", &content_id);
+            let _ = child.set_attribute("aria-describedby", &content_id.get_value());
 
             // Suppression flag — after pointerdown, ignore open triggers
             // until the pointer leaves AND re-enters. Cleared on mouseenter
@@ -258,9 +258,28 @@ pub fn TooltipContent(
 
     let classes = format!("{} {}", TOOLTIP_CONTENT_BASE, class);
     let content_id = ctx.content_id.get_value();
+    let content_ref = NodeRef::<leptos::html::Div>::new();
+
+    // Server and client IDs differ; adopt the rendered one so the trigger's
+    // aria-describedby points at this element after hydration.
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        let Some(el) = content_ref.get() else {
+            return;
+        };
+        let id = crate::hooks::adopt_rendered_id(&el, "id", ctx.content_id);
+        if let Some(child) = ctx
+            .trigger_ref
+            .get_untracked()
+            .and_then(|t| t.first_element_child())
+        {
+            let _ = child.set_attribute("aria-describedby", &id);
+        }
+    });
 
     view! {
         <div
+            node_ref=content_ref
             data-slot="tooltip-content"
             id=content_id
             data-state=move || if open.get() { "open" } else { "closed" }

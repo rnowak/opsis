@@ -330,9 +330,18 @@ pub fn CommandItem(
     let ctx = expect_context::<CommandContext>();
     let val = value.to_lowercase();
     let classes = format!("{} {}", COMMAND_ITEM_BASE, class);
-    let item_id = ctx.next_item_id();
-    let item_id_clone = item_id.clone();
+    let item_id = StoredValue::new(ctx.next_item_id());
+    let rendered_id = item_id.get_value();
     let item_ref = NodeRef::<leptos::html::Div>::new();
+
+    // Server and client IDs differ; adopt the rendered one so selection
+    // matches the IDs keyboard navigation reads from the DOM.
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        if let Some(el) = item_ref.get() {
+            crate::hooks::adopt_rendered_id(&el, "id", item_id);
+        }
+    });
 
     let visible = Memo::new(move |_| {
         let q = ctx.search.get().to_lowercase();
@@ -383,16 +392,18 @@ pub fn CommandItem(
         }
     });
 
-    let is_selected = {
-        let id = item_id.clone();
-        Memo::new(move |_| ctx.selected_id.get() == id)
-    };
+    let is_selected = Memo::new(move |_| {
+        let selected = ctx.selected_id.get();
+        item_id
+            .try_with_value(|id| *id == selected)
+            .unwrap_or(false)
+    });
 
     view! {
         <div
             data-slot="command-item"
             node_ref=item_ref
-            id=item_id_clone
+            id=rendered_id
             data-value=value
             data-selected=move || if is_selected.get() { "true" } else { "false" }
             aria-selected=move || if is_selected.get() { "true" } else { "false" }
@@ -405,7 +416,7 @@ pub fn CommandItem(
                 }
             }
             on:pointerenter=move |_| {
-                ctx.selected_id.set(item_id.clone());
+                ctx.selected_id.set(item_id.get_value());
             }
             on:pointerleave=move |_| {
                 ctx.selected_id.set(String::new());

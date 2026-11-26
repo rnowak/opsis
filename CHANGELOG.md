@@ -51,8 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Migration:** `Select`/`SelectItem` `disabled` is reactive (`Signal<bool>`);
   inactive `TabsContent` panels render as hidden shells; a persisted `Collapsible`
   renders its default first and restores the stored value after hydration.
-- **Migration:** generated ARIA IDs come from `hooks::use_id` (`-o{n}` on the
-  server/hydration, `-c{n}` client-side) and Tabs IDs are
+- **Migration:** generated ARIA IDs come from `hooks::use_id` (`-s{n}` on the
+  server, `-c{n}` in the browser; components adopt server-rendered IDs after
+  hydration with `hooks::adopt_rendered_id`) and Tabs IDs are
   `{uid}-tab-{value}`/`{uid}-panel-{value}`; do not rely on the old formats.
   Compound components scope context with `leptos::context::Provider`.
 - **Migration:** `use_navigate`, redirects and Back/Forward are not intercepted by
@@ -73,6 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `hooks::use_id` no longer consumes Leptos's shared hydration counter, which
+  shifted resource and Suspense/Transition IDs and panicked hydration of pages
+  with tooltips or commands inside suspense content.
 - `svg_icon!` keeps nested elements, root `viewBox`/fill/stroke attributes and
   namespaced attributes, rejects `script`/`foreignObject`/`on*`, and reports bad
   input at the invocation span.

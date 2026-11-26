@@ -1,42 +1,66 @@
-use std::cell::Cell;
-
-thread_local! {
-    static CLIENT_COUNTER: Cell<u64> = const { Cell::new(0) };
-    static SAW_HYDRATION: Cell<bool> = const { Cell::new(false) };
-}
-
 /// Allocate a DOM ID for ARIA relationships.
 ///
-/// - `explicit` always wins, so consumers can pin IDs where render order
-///   differs between server and client.
-/// - On the server, and while the client hydrates server markup, IDs come
-///   from the request-scoped shared context (`o{n}`), which matches between
-///   both sides as long as components render in the same order.
-/// - In client-only roots, and for components created after hydration,
-///   IDs come from a per-thread counter (`c{n}`); they can never collide
-///   with server-allocated IDs because of the different prefix.
+/// - `explicit` always wins, so consumers can pin IDs.
+/// - On the server, IDs come from a process-wide counter (`{prefix}-s{n}`),
+///   unique within every rendered document.
+/// - In the browser, IDs come from a per-thread counter (`{prefix}-c{n}`);
+///   the different prefix means they never collide with server IDs.
 ///
-/// Never use a process-global counter for IDs that reach server HTML.
+/// Server and browser IDs are **not** expected to match: server render
+/// order differs from hydration order (suspense content is rendered when its
+/// data resolves on the server, but inline while hydrating). Components whose
+/// client code pairs an ID with server-rendered markup must adopt the
+/// rendered ID with [`adopt_rendered_id`] once the element is mounted.
+///
+/// Never draw IDs from Leptos's `SharedContext::next_id()`: resources and
+/// suspense boundaries number themselves from that counter during hydration,
+/// so consuming it here shifts their IDs and breaks hydration.
 pub fn use_id(prefix: &str, explicit: Option<&str>) -> String {
     if let Some(id) = explicit.filter(|s| !s.is_empty()) {
         return id.to_string();
     }
+    format!("{prefix}-{}", next_id())
+}
 
-    #[cfg(any(feature = "ssr", feature = "hydrate"))]
-    if let Some(sc) = leptos::reactive::owner::Owner::current_shared_context() {
-        let on_server = !sc.is_browser();
-        if on_server || sc.during_hydration() {
-            SAW_HYDRATION.with(|s| s.set(true));
-        }
-        if on_server || SAW_HYDRATION.with(|s| s.get()) {
-            return format!("{prefix}-o{}", sc.next_id().into_inner());
-        }
+#[cfg(feature = "ssr")]
+fn next_id() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SERVER_COUNTER: AtomicU64 = AtomicU64::new(0);
+    format!("s{}", SERVER_COUNTER.fetch_add(1, Ordering::Relaxed))
+}
+
+#[cfg(not(feature = "ssr"))]
+fn next_id() -> String {
+    use std::cell::Cell;
+    thread_local! {
+        static CLIENT_COUNTER: Cell<u64> = const { Cell::new(0) };
     }
-
     let n = CLIENT_COUNTER.with(|c| {
         let n = c.get();
         c.set(n + 1);
         n
     });
-    format!("{prefix}-c{n}")
+    format!("c{n}")
+}
+
+/// Adopt the ID that server-rendered markup carries in `attr` (when it differs
+/// from the locally allocated one) and return the ID now in effect.
+///
+/// Call it from a client effect once the element is mounted, before client
+/// code pairs the ID with other elements (`aria-describedby`, selectors, …).
+#[cfg(feature = "hydrate")]
+pub fn adopt_rendered_id(
+    el: &web_sys::Element,
+    attr: &str,
+    id: leptos::prelude::StoredValue<String>,
+) -> String {
+    use leptos::prelude::{GetValue, SetValue};
+    let current = id.get_value();
+    match el.get_attribute(attr).filter(|v| !v.is_empty()) {
+        Some(rendered) if rendered != current => {
+            id.set_value(rendered.clone());
+            rendered
+        }
+        _ => current,
+    }
 }
