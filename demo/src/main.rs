@@ -23,6 +23,7 @@ fn main() {
                             <Route path=path!("/test/dropdown") view=test_routes::dropdown::DropdownTest />
                             <Route path=path!("/test/command") view=test_routes::command::CommandTest />
                             <Route path=path!("/test/select") view=test_routes::select::SelectTest />
+                            <Route path=path!("/test/theme-toast") view=test_routes::theme_toast::ThemeToastTest />
                             <Route path=path!("/test/dropdown-keyboard") view=test_routes::dropdown::DropdownKeyboardTest />
                             <Route path=path!("/test/select-dynamic") view=test_routes::select::SelectDynamicTest />
                             <Route path=path!("/test/tabs") view=test_routes::tabs::TabsTest />

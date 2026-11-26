@@ -14,4 +14,5 @@ pub mod sheet;
 pub mod stacked_dialog;
 pub mod switch;
 pub mod tabs;
+pub mod theme_toast;
 pub mod tooltip;

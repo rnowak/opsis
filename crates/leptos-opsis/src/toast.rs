@@ -1,6 +1,8 @@
 use leptos::prelude::*;
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::icons::*;
+use crate::live_region::{LiveRegion, LiveRegionPoliteness};
 
 // ---------------------------------------------------------------------------
 // Toast variant
@@ -59,6 +61,8 @@ pub struct ToastData {
 pub struct ToastContext {
     toasts: RwSignal<Vec<ToastData>>,
     next_id: RwSignal<u64>,
+    polite: RwSignal<String>,
+    assertive: RwSignal<String>,
 }
 
 impl ToastContext {
@@ -66,6 +70,8 @@ impl ToastContext {
         Self {
             toasts: RwSignal::new(Vec::new()),
             next_id: RwSignal::new(1),
+            polite: RwSignal::new(String::new()),
+            assertive: RwSignal::new(String::new()),
         }
     }
 
@@ -87,6 +93,22 @@ impl ToastContext {
             duration_ms,
             dismissing: RwSignal::new(false),
         };
+        // Persistent live regions announce only the new toast. A zero-width
+        // suffix on alternate ids lets an identical repeat be announced again.
+        let mut text = toast.title.clone();
+        if let Some(d) = &toast.description {
+            text.push_str(". ");
+            text.push_str(d);
+        }
+        if id % 2 == 0 {
+            text.push('\u{200B}');
+        }
+        let region = if variant == ToastVariant::Error {
+            self.assertive
+        } else {
+            self.polite
+        };
+        let _ = region.try_set(text);
         self.toasts.update(|v| v.push(toast));
         id
     }
@@ -193,7 +215,12 @@ pub fn Toaster() -> impl IntoView {
     let ctx = ToastContext::new();
     provide_context(ctx.clone());
 
+    let polite = ctx.polite;
+    let assertive = ctx.assertive;
+
     view! {
+        <LiveRegion message=polite role="status" />
+        <LiveRegion message=assertive politeness=LiveRegionPoliteness::Assertive role="alert" />
         <ul data-slot="toaster" class=TOASTER_BASE role="region" aria-label="Notifications" tabindex="-1">
             <For
                 each=move || ctx.toasts.get()
@@ -229,8 +256,6 @@ fn ToastItem(toast: ToastData) -> impl IntoView {
         <li
             data-slot="toast"
             class=move || format!("{} {}", TOAST_BASE, anim_class())
-            role="status"
-            aria-live="polite"
         >
             {icon}
             <div class="flex-1 grid gap-1">
@@ -239,13 +264,15 @@ fn ToastItem(toast: ToastData) -> impl IntoView {
                     <p class="text-sm text-muted-foreground">{d}</p>
                 })}
             </div>
-            <button
-                class="absolute right-2 top-2 rounded-md p-1 text-muted-foreground/50 opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring"
-                aria-label="Close"
+            <Button
+                variant=ButtonVariant::Ghost
+                size=ButtonSize::IconXs
+                class="absolute right-2 top-2 text-muted-foreground/50 opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+                attr:aria-label="Close"
                 on:click=move |_| toast_dismiss(id)
             >
                 <XIcon size=14 />
-            </button>
+            </Button>
         </li>
     }
 }

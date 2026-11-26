@@ -695,9 +695,22 @@ pub fn ThemeProvider(
             state.set_appearance(restored);
         });
 
+        // Bumped when the OS colour scheme changes so System mode re-resolves.
+        let os_tick = RwSignal::new(0u32);
+        if let Some(mql) = web_sys::window()
+            .and_then(|w| w.match_media("(prefers-color-scheme: dark)").ok().flatten())
+        {
+            crate::hooks::use_event_listener(mql.into(), "change", false, move |_| {
+                if theme.try_get_untracked() == Some(Theme::System) {
+                    let _ = os_tick.try_update(|n| *n = n.wrapping_add(1));
+                }
+            });
+        }
+
         // Whenever theme changes, update <html> class and localStorage.
         Effect::new(move |_| {
             let current = theme.get();
+            os_tick.track();
 
             if let Some(window) = web_sys::window() {
                 if let Some(doc) = window.document()
