@@ -86,11 +86,17 @@ impl CustomAccentColorDef {
 /// The consumer creates a CSS file with `.style-<css_class>` scoping their
 /// `.cn-*` overrides, imports it alongside opsis styles, and registers the
 /// style via [`ThemeProvider`]'s `custom_styles` prop.
+///
+/// A custom style can [`extend`](Self::extends) a built-in style: both classes
+/// are then applied, so the consumer's CSS only declares its refinements on
+/// top of the built-in `.cn-*` rules (import it after opsis to win ties).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct CustomUiStyleDef {
     pub id: &'static str,
     pub label: &'static str,
     pub css_class: &'static str,
+    /// Class of the built-in style this style builds on, if any.
+    pub extends: Option<&'static str>,
 }
 
 impl CustomUiStyleDef {
@@ -99,7 +105,15 @@ impl CustomUiStyleDef {
             id,
             label,
             css_class,
+            extends: None,
         }
+    }
+
+    /// Builds on a built-in style (e.g. `UiStyle::Nova`): its class is applied
+    /// alongside [`css_class`](Self::css_class).
+    pub const fn extends(mut self, base: UiStyle) -> Self {
+        self.extends = Some(base.css_class());
+        self
     }
 }
 
@@ -175,23 +189,16 @@ impl BaseColor {
         }
     }
 
-    #[allow(dead_code)]
-    fn from_str_with_custom(s: &str, custom: &[CustomBaseColorDef]) -> Self {
-        match s {
-            "stone" => Self::Stone,
-            "zinc" => Self::Zinc,
-            "mauve" => Self::Mauve,
-            "olive" => Self::Olive,
-            "mist" => Self::Mist,
-            "taupe" => Self::Taupe,
-            other => {
-                if let Some(def) = custom.iter().find(|d| d.id == other) {
-                    Self::Custom(*def)
-                } else {
-                    Self::Neutral
-                }
-            }
-        }
+    /// Parses a built-in or registered custom base color ID.
+    ///
+    /// Returns `None` for unknown IDs, so a stored `"neutral"` can be told
+    /// apart from an invalid value.
+    pub fn parse(s: &str, custom: &[CustomBaseColorDef]) -> Option<Self> {
+        Self::BUILTIN
+            .iter()
+            .copied()
+            .find(|c| c.as_str() == s)
+            .or_else(|| custom.iter().find(|d| d.id == s).map(|d| Self::Custom(*d)))
     }
 }
 
@@ -262,7 +269,7 @@ impl UiStyle {
         }
     }
 
-    pub fn css_class(&self) -> &'static str {
+    pub const fn css_class(&self) -> &'static str {
         match self {
             Self::Nova => "style-nova",
             Self::Mira => "style-mira",
@@ -275,24 +282,23 @@ impl UiStyle {
         }
     }
 
-    #[allow(dead_code)]
-    fn from_str_with_custom(s: &str, custom: &[CustomUiStyleDef]) -> Self {
-        match s {
-            "nova" => Self::Nova,
-            "mira" => Self::Mira,
-            "lyra" => Self::Lyra,
-            "maia" => Self::Maia,
-            "luma" => Self::Luma,
-            "sera" => Self::Sera,
-            "vega" => Self::Vega,
-            other => {
-                if let Some(def) = custom.iter().find(|d| d.id == other) {
-                    Self::Custom(*def)
-                } else {
-                    Self::Nova
-                }
-            }
-        }
+    /// Every class applied to `<html>` for this style: its own class plus,
+    /// for a custom style, the class of the built-in style it extends.
+    pub fn css_classes(&self) -> impl Iterator<Item = &'static str> {
+        let extends = match self {
+            Self::Custom(def) => def.extends,
+            _ => None,
+        };
+        std::iter::once(self.css_class()).chain(extends)
+    }
+
+    /// Parses a built-in or registered custom style ID; `None` when unknown.
+    pub fn parse(s: &str, custom: &[CustomUiStyleDef]) -> Option<Self> {
+        Self::BUILTIN
+            .iter()
+            .copied()
+            .find(|st| st.as_str() == s)
+            .or_else(|| custom.iter().find(|d| d.id == s).map(|d| Self::Custom(*d)))
     }
 }
 
@@ -423,35 +429,61 @@ impl AccentColor {
         }
     }
 
-    #[allow(dead_code)]
-    fn from_str_with_custom(s: &str, custom: &[CustomAccentColorDef]) -> Self {
-        match s {
-            "amber" => Self::Amber,
-            "blue" => Self::Blue,
-            "cyan" => Self::Cyan,
-            "emerald" => Self::Emerald,
-            "fuchsia" => Self::Fuchsia,
-            "green" => Self::Green,
-            "indigo" => Self::Indigo,
-            "lime" => Self::Lime,
-            "orange" => Self::Orange,
-            "pink" => Self::Pink,
-            "purple" => Self::Purple,
-            "red" => Self::Red,
-            "rose" => Self::Rose,
-            "sky" => Self::Sky,
-            "teal" => Self::Teal,
-            "violet" => Self::Violet,
-            "yellow" => Self::Yellow,
-            other => {
-                if let Some(def) = custom.iter().find(|d| d.id == other) {
-                    Self::Custom(*def)
-                } else {
-                    Self::Default
-                }
-            }
+    /// Parses a built-in or registered custom accent ID; `None` when unknown.
+    pub fn parse(s: &str, custom: &[CustomAccentColorDef]) -> Option<Self> {
+        Self::BUILTIN
+            .iter()
+            .copied()
+            .find(|a| a.as_str() == s)
+            .or_else(|| custom.iter().find(|d| d.id == s).map(|d| Self::Custom(*d)))
+    }
+}
+
+// ── Appearance ──────────────────────────────────────────────────────────
+
+/// A complete style / base color / accent selection.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Appearance {
+    pub style: UiStyle,
+    pub base_color: BaseColor,
+    pub accent_color: AccentColor,
+}
+
+impl Appearance {
+    pub const fn new(style: UiStyle, base_color: BaseColor, accent_color: AccentColor) -> Self {
+        Self {
+            style,
+            base_color,
+            accent_color,
         }
     }
+}
+
+impl Default for Appearance {
+    /// Nova / Neutral / Default — the opsis defaults.
+    fn default() -> Self {
+        Self::new(UiStyle::Nova, BaseColor::Neutral, AccentColor::Default)
+    }
+}
+
+/// Raw appearance values read from `localStorage` (`ui-style`,
+/// `ui-base-color`, `ui-accent-color`) before they are validated.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct StoredAppearance {
+    pub style: Option<String>,
+    pub base_color: Option<String>,
+    pub accent_color: Option<String>,
+}
+
+/// Input of a [`ThemeProvider`] `restore_appearance` hook.
+#[derive(Clone)]
+pub struct AppearanceRestore {
+    /// The provider's state; use its `find_*` methods to validate IDs.
+    pub state: ThemeState,
+    /// The raw stored values.
+    pub stored: StoredAppearance,
+    /// The provider's initial appearance.
+    pub initial: Appearance,
 }
 
 // ── ThemeState ──────────────────────────────────────────────────────────
@@ -493,6 +525,61 @@ impl ThemeState {
         self.zoom_prevention.set(enabled);
     }
 
+    /// Current style / base color / accent selection.
+    pub fn appearance(&self) -> Appearance {
+        Appearance::new(
+            self.ui_style.get(),
+            self.base_color.get(),
+            self.accent_color.get(),
+        )
+    }
+
+    /// Applies a complete style / base color / accent selection.
+    pub fn set_appearance(&self, appearance: Appearance) {
+        self.ui_style.set(appearance.style);
+        self.base_color.set(appearance.base_color);
+        self.accent_color.set(appearance.accent_color);
+    }
+
+    /// Looks up a registered (built-in or custom) style by ID.
+    pub fn find_style(&self, id: &str) -> Option<UiStyle> {
+        self.all_styles
+            .with_value(|all| all.iter().copied().find(|s| s.as_str() == id))
+    }
+
+    /// Looks up a registered (built-in or custom) base color by ID.
+    pub fn find_base_color(&self, id: &str) -> Option<BaseColor> {
+        self.all_base_colors
+            .with_value(|all| all.iter().copied().find(|c| c.as_str() == id))
+    }
+
+    /// Looks up a registered (built-in or custom) accent color by ID.
+    pub fn find_accent_color(&self, id: &str) -> Option<AccentColor> {
+        self.all_accent_colors
+            .with_value(|all| all.iter().copied().find(|a| a.as_str() == id))
+    }
+
+    /// Default restoration: each valid stored ID, else the initial value.
+    pub fn resolve_stored(&self, stored: &StoredAppearance, initial: Appearance) -> Appearance {
+        Appearance::new(
+            stored
+                .style
+                .as_deref()
+                .and_then(|id| self.find_style(id))
+                .unwrap_or(initial.style),
+            stored
+                .base_color
+                .as_deref()
+                .and_then(|id| self.find_base_color(id))
+                .unwrap_or(initial.base_color),
+            stored
+                .accent_color
+                .as_deref()
+                .and_then(|id| self.find_accent_color(id))
+                .unwrap_or(initial.accent_color),
+        )
+    }
+
     pub fn toggle_dark_mode(&self) {
         let next = match self.theme.get_untracked() {
             Theme::Dark => Theme::Light,
@@ -512,17 +599,29 @@ impl ThemeState {
 ///
 /// Pass `custom_base_colors`, `custom_accent_colors`, and `custom_styles`
 /// to register project-specific options that appear alongside the built-ins.
+///
+/// `initial_appearance` is used for SSR, the first hydrated render and any
+/// stored value that is missing or unknown (default: Nova / Neutral / Default).
+/// Keep it equal to [`crate::shell::ThemeScript`]'s defaults.
+///
+/// `restore_appearance` replaces the default restoration of the stored
+/// style / base / accent IDs. It runs once in the browser, inside the initial
+/// restore effect and before any value is persisted, so it can apply a
+/// consumer policy (presets, migrations) without racing opsis' own writes.
 #[component]
 pub fn ThemeProvider(
     children: Children,
     #[prop(optional)] custom_base_colors: Vec<CustomBaseColorDef>,
     #[prop(optional)] custom_accent_colors: Vec<CustomAccentColorDef>,
     #[prop(optional)] custom_styles: Vec<CustomUiStyleDef>,
+    #[prop(optional)] initial_appearance: Option<Appearance>,
+    #[prop(optional, into)] restore_appearance: Option<Callback<AppearanceRestore, Appearance>>,
 ) -> impl IntoView {
+    let initial = initial_appearance.unwrap_or_default();
     let theme = RwSignal::new(Theme::System);
-    let base_color = RwSignal::new(BaseColor::Neutral);
-    let accent_color = RwSignal::new(AccentColor::Default);
-    let ui_style = RwSignal::new(UiStyle::Nova);
+    let base_color = RwSignal::new(initial.base_color);
+    let accent_color = RwSignal::new(initial.accent_color);
+    let ui_style = RwSignal::new(initial.style);
     let zoom_prevention = RwSignal::new(true);
 
     // Build the full lists: built-in + custom
@@ -558,11 +657,8 @@ pub fn ThemeProvider(
     };
     provide_context(state);
 
-    // Keep copies of the custom defs for from_str lookups in effects.
-    // Only used in the hydrate feature gate below.
-    let _custom_base_defs: &'static [CustomBaseColorDef] = Vec::leak(custom_base_colors);
-    let _custom_accent_defs: &'static [CustomAccentColorDef] = Vec::leak(custom_accent_colors);
-    let _custom_style_defs: &'static [CustomUiStyleDef] = Vec::leak(custom_styles);
+    #[cfg(not(feature = "hydrate"))]
+    let _ = (initial, restore_appearance);
 
     // Client-side effect: read localStorage, apply class, and react to changes.
     #[cfg(feature = "hydrate")]
@@ -577,22 +673,23 @@ pub fn ThemeProvider(
                 if let Ok(Some(stored)) = storage.get_item(STORAGE_KEY) {
                     theme.set(Theme::from_str(&stored));
                 }
-                if let Ok(Some(stored)) = storage.get_item(BASE_STORAGE_KEY) {
-                    base_color.set(BaseColor::from_str_with_custom(&stored, _custom_base_defs));
-                }
-                if let Ok(Some(stored)) = storage.get_item(ACCENT_STORAGE_KEY) {
-                    accent_color.set(AccentColor::from_str_with_custom(
-                        &stored,
-                        _custom_accent_defs,
-                    ));
-                }
-                if let Ok(Some(stored)) = storage.get_item(STYLE_STORAGE_KEY) {
-                    ui_style.set(UiStyle::from_str_with_custom(&stored, _custom_style_defs));
-                }
                 if let Ok(Some(stored)) = storage.get_item(ZOOM_PREVENTION_KEY) {
                     zoom_prevention.set(stored != "false");
                 }
             }
+            // Untracked: the hook may read signals, but restoration runs once.
+            let restored = untrack(|| {
+                let stored = read_stored_appearance();
+                match restore_appearance {
+                    Some(hook) => hook.run(AppearanceRestore {
+                        state,
+                        stored,
+                        initial,
+                    }),
+                    None => state.resolve_stored(&stored, initial),
+                }
+            });
+            state.set_appearance(restored);
         });
 
         // Whenever theme changes, update <html> class and localStorage.
@@ -736,12 +833,14 @@ pub fn ThemeProvider(
 
                     // Remove all style classes (built-in + custom)
                     all_styles.with_value(|styles| {
-                        for s in styles {
-                            let _ = cl.remove_1(s.css_class());
+                        for cls in styles.iter().flat_map(UiStyle::css_classes) {
+                            let _ = cl.remove_1(cls);
                         }
                     });
 
-                    let _ = cl.add_1(current.css_class());
+                    for cls in current.css_classes() {
+                        let _ = cl.add_1(cls);
+                    }
                 }
 
                 if let Ok(Some(storage)) = window.local_storage() {
@@ -773,4 +872,100 @@ pub fn ThemeProvider(
     }
 
     children()
+}
+
+/// Reads the raw stored style / base / accent IDs (all `None` when storage is
+/// unavailable).
+#[cfg(feature = "hydrate")]
+fn read_stored_appearance() -> StoredAppearance {
+    let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) else {
+        return StoredAppearance::default();
+    };
+    let get = |key: &str| storage.get_item(key).ok().flatten();
+    StoredAppearance {
+        style: get(STYLE_STORAGE_KEY),
+        base_color: get(BASE_STORAGE_KEY),
+        accent_color: get(ACCENT_STORAGE_KEY),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TELIA: CustomBaseColorDef = CustomBaseColorDef::new("telia", "Telia", "theme-telia");
+    const BRAND: CustomUiStyleDef = CustomUiStyleDef::new("brand", "Brand", "brand-ui");
+
+    #[test]
+    fn parse_distinguishes_unknown_from_defaults() {
+        assert_eq!(BaseColor::parse("neutral", &[]), Some(BaseColor::Neutral));
+        assert_eq!(BaseColor::parse("bogus", &[]), None);
+        assert_eq!(
+            AccentColor::parse("default", &[]),
+            Some(AccentColor::Default)
+        );
+        assert_eq!(AccentColor::parse("bogus", &[]), None);
+        assert_eq!(UiStyle::parse("nova", &[]), Some(UiStyle::Nova));
+        assert_eq!(UiStyle::parse("bogus", &[]), None);
+    }
+
+    #[test]
+    fn parse_finds_custom_definitions() {
+        assert_eq!(
+            BaseColor::parse("telia", &[TELIA]),
+            Some(BaseColor::Custom(TELIA))
+        );
+        assert_eq!(
+            UiStyle::parse("brand", &[BRAND]),
+            Some(UiStyle::Custom(BRAND))
+        );
+        assert_eq!(UiStyle::Custom(BRAND).css_class(), "brand-ui");
+    }
+
+    #[test]
+    fn extending_style_applies_both_classes() {
+        let plain: Vec<_> = UiStyle::Custom(BRAND).css_classes().collect();
+        assert_eq!(plain, ["brand-ui"]);
+        let ext = BRAND.extends(UiStyle::Nova);
+        let classes: Vec<_> = UiStyle::Custom(ext).css_classes().collect();
+        assert_eq!(classes, ["brand-ui", "style-nova"]);
+        assert_eq!(
+            UiStyle::Mira.css_classes().collect::<Vec<_>>(),
+            ["style-mira"]
+        );
+    }
+
+    #[test]
+    fn resolve_stored_uses_initial_for_missing_or_unknown_values() {
+        let owner = Owner::new();
+        owner.with(|| {
+            let state = ThemeState {
+                theme: RwSignal::new(Theme::System),
+                base_color: RwSignal::new(BaseColor::Neutral),
+                accent_color: RwSignal::new(AccentColor::Default),
+                ui_style: RwSignal::new(UiStyle::Nova),
+                zoom_prevention: RwSignal::new(true),
+                all_base_colors: StoredValue::new(vec![
+                    BaseColor::Neutral,
+                    BaseColor::Custom(TELIA),
+                ]),
+                all_accent_colors: StoredValue::new(vec![AccentColor::Default, AccentColor::Blue]),
+                all_styles: StoredValue::new(vec![UiStyle::Nova, UiStyle::Custom(BRAND)]),
+            };
+            let initial = Appearance::new(
+                UiStyle::Custom(BRAND),
+                BaseColor::Custom(TELIA),
+                AccentColor::Blue,
+            );
+            let stored = StoredAppearance {
+                style: Some("nova".into()),
+                base_color: Some("bogus".into()),
+                accent_color: None,
+            };
+            assert_eq!(
+                state.resolve_stored(&stored, initial),
+                Appearance::new(UiStyle::Nova, BaseColor::Custom(TELIA), AccentColor::Blue)
+            );
+        });
+    }
 }

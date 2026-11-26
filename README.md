@@ -210,6 +210,35 @@ Each custom option needs a corresponding CSS definition in your app:
 }
 ```
 
+A custom style can **extend** a built-in style, so its CSS only declares
+refinements: both classes are applied on `<html>` (import its CSS after opsis'
+to win ties).
+
+```rust
+CustomUiStyleDef::new("corporate", "Corporate", "style-corporate").extends(UiStyle::Nova)
+```
+
+### Initial appearance, restore policy and pre-paint
+
+`ThemeProvider` and `ThemeScript` accept the same `initial_appearance`
+(an `Appearance` of style / base color / accent; default Nova / Neutral /
+Default) and `custom_*` definitions, so SSR, the pre-paint script and
+hydration agree. `ThemeProvider`'s `restore_appearance` callback
+(`AppearanceRestore` → `Appearance`) replaces the default restoration of the
+stored IDs, e.g. to apply presets or migrations. It runs once in the browser,
+before anything is persisted. Mirror it in `ThemeScript` with `resolver`, a
+trusted JavaScript function expression `(stored, registry) => ({ style, base,
+accent })`. `ThemeState::{appearance, set_appearance, find_*}` read and apply
+complete selections.
+
+```rust
+<ThemeScript
+    initial_appearance=MY_DEFAULT
+    custom_styles=styles.clone()
+    resolver="function (stored, registry) { return stored; }"
+/>
+```
+
 ## Feature Flags
 
 | Feature | Activates | Used by |
