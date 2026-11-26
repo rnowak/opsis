@@ -1,6 +1,6 @@
 /*
  * Auto-generated from upstream shadcn/ui TSX — do not edit manually.
- * Source: github.com/shadcn-ui/ui (ref: shadcn@4.6.0)
+ * Source: github.com/shadcn-ui/ui (ref: shadcn@4.23.1)
  * Re-generate with: npm run sync:defaults
  *
  * These provide upstream TSX base classes as fallback defaults.
@@ -116,6 +116,11 @@
 }
 .cn-button-group-text {
   @apply flex items-center [&_svg]:pointer-events-none;
+}
+
+/* spinner.tsx */
+.cn-spinner {
+  @apply size-4 animate-spin;
 }
 
 /* item.tsx */

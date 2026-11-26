@@ -1,8 +1,8 @@
 {
   "repo": "shadcn-ui/ui",
-  "ref": "shadcn@4.6.0",
-  "commit": "c2e1a5793fe93c44cc6128b5603c8452ca4a84bc",
-  "syncedAt": "2026-05-03T23:05:27.576Z",
+  "ref": "shadcn@4.23.1",
+  "commit": "d24297f0208925d2a5efafbb29c3f293a9eb368f",
+  "syncedAt": "2026-11-26T09:07:27.579Z",
   "files": {
     "themes.css": {
       "source": "apps/v4/registry/themes.ts + apps/v4/registry/base-colors.ts",
@@ -33,6 +33,10 @@
     },
     "style-nova.css": {
       "source": "apps/v4/registry/styles/style-nova.css",
+      "generated": false
+    },
+    "style-rhea.css": {
+      "source": "apps/v4/registry/styles/style-rhea.css",
       "generated": false
     },
     "style-sera.css": {
