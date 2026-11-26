@@ -698,7 +698,8 @@ pub fn DropdownMenuSubTrigger(
 
 // -- DropdownMenuSubContent ------------------------------------------------
 
-const DROPDOWN_SUB_CONTENT_BASE: &str = "cn-dropdown-menu-sub-content cn-menu-target z-50 min-w-[8rem] overflow-hidden";
+// No overflow-hidden: it would clip the `before:` hover bridge across the gap.
+const DROPDOWN_SUB_CONTENT_BASE: &str = "cn-dropdown-menu-sub-content cn-menu-target z-50 min-w-[8rem]";
 
 /// Floating panel for a submenu, positioned to the right of the trigger.
 #[component]

@@ -47,4 +47,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   new-york defaults stacked on each style's `ring-1`.
 - `Field` no longer forces `gap-3` over the style's gap.
 - Dropdown submenus were clipped by the parent menu's overflow and invisible; the
-  menu content is now `overflow-visible`.
+  menu content is now `overflow-visible`, and the submenu no longer clips its
+  hover bridge, so it stays open while the pointer crosses the gap.
