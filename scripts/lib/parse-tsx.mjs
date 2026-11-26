@@ -110,6 +110,30 @@ export function extractUpstreamSlots(tsx) {
     },
   });
 
+  // Phase 3: useRender components (base architecture) have no JSX element.
+  // The slot lives in `state: { slot: "X" }` and the classes in a sibling
+  // `props: mergeProps({ className: cn(...) })` of the same function.
+  traverse(ast, {
+    ObjectProperty(path) {
+      const { key, value } = path.node;
+      if (propKeyName(key) !== "slot" || value.type !== "StringLiteral") return;
+      const parent = path.parentPath.parentPath?.node;
+      if (parent?.type !== "ObjectProperty" || propKeyName(parent.key) !== "state") return;
+
+      const slot = value.value;
+      if (slots.has(slot)) return;
+
+      const fn = path.getFunctionParent();
+      fn?.traverse({
+        ObjectProperty(inner) {
+          if (slots.has(slot) || propKeyName(inner.node.key) !== "className") return;
+          const classes = resolveExpr(inner.node.value, cvaVars);
+          if (classes) slots.set(slot, classes);
+        },
+      });
+    },
+  });
+
   return { slots, cvaVariants };
 }
 

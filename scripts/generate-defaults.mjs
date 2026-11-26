@@ -26,7 +26,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DEFAULTS_CSS = path.join(ROOT, "crates", "leptos-opsis", "style", "defaults.css");
 
-const UPSTREAM_BASE = "apps/v4/registry/new-york-v4/ui";
+const UPSTREAM_BASE = "apps/v4/registry/bases/base/ui";
 
 // ── Component mapping: loaded from references/components.json ────────────────
 // Key = upstream TSX basename, value = same (used as TSX fetch key).
@@ -43,15 +43,18 @@ const COMPONENT_MAP = Object.fromEntries(
  * These are HTML-only markers that don't generate CSS properties:
  * - group, group/name — group markers
  * - peer, peer/name — peer markers
+ * - cn-* — style hook classes (plain rules in style CSS)
  * Returns { applyClasses, htmlOnlyClasses }
  */
-function splitClasses(classStr) {
-  const all = classStr.split(/\s+/).filter(Boolean);
+function splitClasses(classStr, slot) {
+  // Base TSX starts with its own hook class (`cn-card`), which is the selector itself.
+  const all = classStr.split(/\s+/).filter((c) => c && c !== `cn-${slot}`);
   const htmlOnly = [];
   const applyable = [];
 
   for (const cls of all) {
-    if (/^(?:group|peer)(?:\/\S+)?$/.test(cls)) {
+    // cn-* hooks are style-CSS rules, not utilities, so @apply can't take them.
+    if (/^(?:group|peer)(?:\/\S+)?$/.test(cls) || cls.startsWith("cn-")) {
       htmlOnly.push(cls);
     } else {
       applyable.push(cls);
@@ -87,7 +90,7 @@ function generateCss(allEntries) {
 
     lines.push(`/* ${component}.tsx */`);
     for (const { slot, classes } of entries) {
-      const { applyClasses, htmlOnlyClasses } = splitClasses(classes);
+      const { applyClasses, htmlOnlyClasses } = splitClasses(classes, slot);
       if (!applyClasses) continue;
 
       const selector = `.cn-${slot}`;
