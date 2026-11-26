@@ -80,8 +80,10 @@ pub enum DropdownMenuItemVariant {
 
 // -- Class strings (CN classes from style-nova.css) -----------------------
 
-const DROPDOWN_CONTENT_BASE: &str = "z-50 min-w-[8rem] \
-    cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent \
+// overflow-visible: submenus are absolutely positioned inside the content, so
+// the default overflow clipping would hide them.
+const DROPDOWN_CONTENT_BASE: &str = "z-50 min-w-[8rem] overflow-visible \
+    cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target \
     data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 \
     data-[side=bottom]:slide-in-from-top-2 \
     data-[side=left]:slide-in-from-right-2 \
@@ -696,7 +698,7 @@ pub fn DropdownMenuSubTrigger(
 
 // -- DropdownMenuSubContent ------------------------------------------------
 
-const DROPDOWN_SUB_CONTENT_BASE: &str = "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent z-50 min-w-[8rem] overflow-hidden";
+const DROPDOWN_SUB_CONTENT_BASE: &str = "cn-dropdown-menu-sub-content cn-menu-target z-50 min-w-[8rem] overflow-hidden";
 
 /// Floating panel for a submenu, positioned to the right of the trigger.
 #[component]

@@ -55,7 +55,7 @@ const SELECT_TRIGGER_BASE: &str = "cn-select-trigger \
 //   shadow-md, ring-1, duration-100.
 // Inline covers: z-index, max-height, overflow.
 
-const SELECT_CONTENT_BASE: &str = "cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent \
+const SELECT_CONTENT_BASE: &str = "cn-select-content cn-select-content-logical cn-menu-target \
     z-50 max-h-72 overflow-x-hidden overflow-y-auto";
 
 // CN .cn-select-item covers: focus bg+text color, gap-1.5, rounded-md,

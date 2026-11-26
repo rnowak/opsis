@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `defaults.css` regenerated).
 - Base styles now come from shadcn's `bases/base` registry instead of the legacy
   `new-york-v4` TSX: `defaults.css` is structural only and `cn-*` hook classes
-  (`cn-font-heading`, `cn-menu-translucent`, `cn-*-logical`, …) and `group/*`
+  (`cn-font-heading`, `cn-*-logical`, …) and `group/*`
   markers live in the component class constants.
 - `sync:defaults` / `sync:components` target `bases/base` and understand
   `useRender` components.
@@ -46,3 +46,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Card rendered a thick border: the legacy `border`/`shadow-sm` from the old
   new-york defaults stacked on each style's `ring-1`.
 - `Field` no longer forces `gap-3` over the style's gap.
+- Dropdown submenus were clipped by the parent menu's overflow and invisible; the
+  menu content is now `overflow-visible`.
