@@ -113,18 +113,7 @@ pub fn Dialog(
     // Lock body scroll while any dialog is open.
     #[cfg(feature = "hydrate")]
     {
-        Effect::new(move |_| {
-            if open.get() {
-                crate::hooks::lock_body_scroll();
-            } else {
-                crate::hooks::unlock_body_scroll();
-            }
-        });
-
-        // Restore on unmount (e.g. navigation while dialog is open).
-        on_cleanup(move || {
-            crate::hooks::unlock_body_scroll();
-        });
+        crate::hooks::use_scroll_lock(move || open.get());
     }
 
     // Evaluate children INSIDE the reactive closure so that all reactive

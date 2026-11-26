@@ -50,6 +50,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shortcut, Tooltip, click-outside, NavigationGuard) were never detached;
   `drop(WindowListenerHandle)` does not remove them. They are now removed on
   cleanup and late events no longer touch disposed signals.
+- Body scroll lock is reference-counted per component instance and restores the
+  original inline `overflow`/`padding-right`; a closed Dialog/Sheet/Select no
+  longer unlocks a still-open modal.
+- Select and Popover Escape handling joins the shared dismiss stack, which is now
+  ordered by activation rather than registration.
 - Toast timers, Collapsible and theme-transition frame callbacks tolerate owner disposal.
 - Typeahead accepts non-ASCII characters (e.g. `å`), cycles on repeated characters
   and cancels its reset timer.

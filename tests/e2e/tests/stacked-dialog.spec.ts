@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-const BASE = "http://127.0.0.1:3101/test/stacked-dialog";
+const PATH = "/test/stacked-dialog";
 
 async function waitForWasm(page) {
-  await page.goto(BASE);
+  await page.goto(PATH);
   // Wait for WASM to hydrate by checking the button is interactive
   await page.waitForSelector("[data-testid='open-edit-dialog']", { timeout: 30_000 });
   await page.waitForTimeout(500);

@@ -120,6 +120,14 @@ pub fn Select(
         items,
     };
 
+    #[cfg(feature = "hydrate")]
+    crate::hooks::use_escape_dismiss(Signal::derive(move || open.get()), move || {
+        open.set(false);
+        if let Some(btn) = trigger_ref.try_get_untracked().flatten() {
+            let _ = btn.focus();
+        }
+    });
+
     let classes = format!("relative {class}");
     let has_name = !name.is_empty();
 
@@ -156,11 +164,6 @@ pub fn Select(
             <div
                 data-slot="select"
                 class=classes.clone()
-                on:keydown=move |e: leptos::ev::KeyboardEvent| {
-                    if e.key() == "Escape" {
-                        open.set(false);
-                    }
-                }
             >
                 {has_name.then(|| {
                     let n = name_inner.clone();
@@ -301,19 +304,7 @@ pub fn SelectContent(#[prop(optional, into)] class: String, children: Children) 
     // Lock body scroll while open (prevents the panel detaching from the trigger).
     // Focus the selected item (or the first item) when the dropdown opens.
     #[cfg(feature = "hydrate")]
-    Effect::new(move |_| {
-        if open.get() {
-            crate::hooks::lock_body_scroll();
-        } else {
-            crate::hooks::unlock_body_scroll();
-        }
-    });
-
-    // Restore body scroll on unmount (e.g. navigation while open).
-    #[cfg(feature = "hydrate")]
-    on_cleanup(move || {
-        crate::hooks::unlock_body_scroll();
-    });
+    crate::hooks::use_scroll_lock(move || open.get());
 
     Effect::new(move || {
         if !open.get() {
@@ -383,14 +374,6 @@ pub fn SelectContent(#[prop(optional, into)] class: String, children: Children) 
                                         .unchecked_ref::<web_sys::HtmlElement>()
                                         .click();
                                 }
-                        }
-                    }
-                    "Escape" => {
-                        ctx.open.set(false);
-                        #[cfg(feature = "hydrate")]
-                        if let Some(btn) = ctx.trigger_ref.get() {
-                            let el: &web_sys::HtmlElement = &btn;
-                            let _ = el.focus();
                         }
                     }
                     _ => {

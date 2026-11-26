@@ -146,17 +146,7 @@ pub fn Sheet(
     // Lock body scroll while sheet is open.
     #[cfg(feature = "hydrate")]
     {
-        Effect::new(move |_| {
-            if open.get() {
-                crate::hooks::lock_body_scroll();
-            } else {
-                crate::hooks::unlock_body_scroll();
-            }
-        });
-
-        on_cleanup(move || {
-            crate::hooks::unlock_body_scroll();
-        });
+        crate::hooks::use_scroll_lock(move || open.get());
     }
 
     view! {

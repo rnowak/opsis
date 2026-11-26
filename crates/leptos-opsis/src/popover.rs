@@ -82,17 +82,13 @@ pub fn Popover(
         let active = Signal::derive(move || open.get());
         use_auto_focus("[data-slot='popover-content']", active);
         use_focus_restore(active);
+        crate::hooks::use_escape_dismiss(active, move || open.set(false));
     }
 
     view! {
         <div
             data-slot="popover"
             class="relative"
-            on:keydown=move |e: leptos::ev::KeyboardEvent| {
-                if e.key() == "Escape" {
-                    open.set(false);
-                }
-            }
         >
             // Invisible backdrop — catches outside clicks when popover is open
             <div

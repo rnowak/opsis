@@ -35,8 +35,9 @@ fn ensure_global_escape_listener() {
         return;
     }
 
+    // Application-lifetime listener: intentionally never removed.
     let _ = window_event_listener(leptos::ev::keydown, move |e: leptos::ev::KeyboardEvent| {
-        if e.key() != "Escape" {
+        if e.key() != "Escape" || e.default_prevented() {
             return;
         }
         // Find the topmost active entry — clone its dismiss fn before calling
@@ -57,6 +58,10 @@ fn ensure_global_escape_listener() {
 
 /// Dismiss on Escape key via a layered dismiss stack.
 ///
+/// Stack order follows *activation*: an entry moves to the top whenever
+/// `active` turns true, so reopening an older overlay makes it the one that
+/// dismisses first.
+///
 /// When multiple overlays are open (e.g., Dialog with a Dropdown inside),
 /// only the topmost active layer dismisses on Escape. This prevents all
 /// layers from closing simultaneously.
@@ -75,6 +80,21 @@ pub fn use_escape_dismiss(active: Signal<bool>, on_dismiss: impl Fn() + 'static)
             active,
             dismiss: Rc::new(on_dismiss),
         });
+    });
+
+    let was_active = Rc::new(std::cell::Cell::new(false));
+    Effect::new(move |_| {
+        let now = active.get();
+        if now && !was_active.get() {
+            DISMISS_STACK.with(|stack| {
+                let mut stack = stack.borrow_mut();
+                if let Some(pos) = stack.iter().position(|e| e.id == id) {
+                    let entry = stack.remove(pos);
+                    stack.push(entry);
+                }
+            });
+        }
+        was_active.set(now);
     });
 
     on_cleanup(move || {
