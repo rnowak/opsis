@@ -40,3 +40,14 @@
     }
   }
 }
+
+/* Card: defaults.css carries the legacy new-york `border` (+ `shadow-sm`),
+ * while every style draws its outline with `ring-1`. Drop the border so it
+ * doesn't stack into a thick edge; styles without their own shadow also
+ * drop the legacy one. */
+:is(.style-nova, .style-mira, .style-lyra, .style-maia, .style-luma, .style-sera, .style-vega) .cn-card {
+  @apply border-0;
+}
+:is(.style-nova, .style-mira, .style-lyra, .style-maia) .cn-card {
+  @apply shadow-none;
+}

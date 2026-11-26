@@ -28,3 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `CustomUiStyleDef` has a new `extends` field: build it with
   `CustomUiStyleDef::new(…)` (struct literals no longer compile).
+
+### Fixed
+
+- Card rendered a thick border (legacy `border` from `defaults.css` stacked on
+  the style's `ring-1`); the border, and the legacy shadow on styles without
+  their own, are now reset in `overrides.css`.
