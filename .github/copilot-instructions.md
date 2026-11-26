@@ -244,6 +244,8 @@ npm's `prepare` script automatically builds `crates/leptos-opsis/dist/opsis.css`
 @custom-variant dark (&:is(.dark *));
 ```
 
+**Tailwind v4 apps** should prefer a single compilation of the source CSS (`@leptos-opsis/styles/style/theme-vars.css` and `style/opsis.css`, scanning the shipped `src/**/*.rs`) to avoid duplicate preflight/theme layers; keep `opsis.css` for non-Tailwind consumers.
+
 ### Option 2: Embedded CSS (feature flag)
 
 For zero-config consumers who don't want a separate CSS file. Enable the `embedded-css` feature:
@@ -352,14 +354,7 @@ Dialogs/Sheets need a **two-layer** focus trap:
 1. `on:keydown` on the content — handles Tab/Shift+Tab cycling at first/last boundaries
 2. `window_event_listener(focusin)` — catches focus escaping entirely (e.g. programmatic focus, browser quirks)
 
-For **stacked** dialogs (e.g. confirm on top of edit), the focusin guard must target the **topmost** open dialog. Use `querySelectorAll` and take the **last** match:
-
-```rust
-let all = doc.query_selector_all("[data-slot='dialog-content'][data-state='open']")?;
-let topmost = all.item(all.length() - 1);
-```
-
-Using `querySelector` (first match) will incorrectly target the dialog underneath.
+For **stacked** modals (Dialog, Sheet), use `hooks::use_modal_focus_guard(open, content_ref)`: it keeps an activation-ordered stack so only the **topmost opened** modal redirects stray focus. Do not pick the last/first DOM match. `use_auto_focus` takes a content `NodeRef` (never a document-wide selector).
 
 ### Trunk dev server — stale WASM
 
@@ -377,3 +372,9 @@ Also: browsers may cache old `.wasm` files even after trunk rebuilds. Hard-refre
 When computing popup positions with `getBoundingClientRect()`, if a CSS containing block exists between the popup and the viewport, the popup's `top`/`left` must be **relative to that ancestor**, not the viewport.
 
 Use `find_containing_block()` (in `crates/leptos-opsis/src/hooks/use_floating.rs`) to walk up the DOM and check all 7 containing-block-creating properties. Subtract the ancestor's rect from the computed position.
+
+Popups must also stay anchored while open: call `hooks::use_floating_updates(open, anchor_fn, content_fn)` and `tick.track()` inside the position closure; it re-runs on scroll, resize and ResizeObserver changes.
+
+### IDs
+
+Generate ARIA IDs with `hooks::use_id` (hydration-safe), never module-level counters.
