@@ -216,13 +216,16 @@ pub fn SheetContent(
 
     let title_id = ctx.title_id.get_value();
 
+    let content_ref = NodeRef::<leptos::html::Div>::new();
+
     // Store previously focused element to restore on close.
     #[cfg(feature = "hydrate")]
     {
         let open_signal = Signal::derive(move || open.get());
         use_escape_dismiss(open_signal, move || ctx.request_close());
         use_focus_restore(open_signal);
-        use_auto_focus("[data-slot='sheet-content']", open_signal);
+        use_auto_focus(content_ref, open_signal);
+        crate::hooks::use_modal_focus_guard(open_signal, content_ref);
     }
 
     view! {
@@ -237,6 +240,7 @@ pub fn SheetContent(
             />
             // Content panel
             <div
+                node_ref=content_ref
                 data-slot="sheet-content"
                 data-state="open"
                 data-side=side_str

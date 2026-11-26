@@ -11,6 +11,7 @@
 //! - **Pure Rust via getBoundingClientRect**: Already working, just needed
 //!   extraction into a reusable utility. This is that extraction.
 
+use leptos::prelude::*;
 use leptos::web_sys;
 
 /// Side the floating content opens from, relative to the trigger.
@@ -312,4 +313,72 @@ pub fn find_containing_block(el: &web_sys::HtmlElement) -> Option<(f64, f64, f64
         ancestor = anc.parent_element();
     }
     None
+}
+
+/// Re-position signal for open floating content.
+///
+/// While `open` is true the returned tick increments (coalesced to one per
+/// animation frame) on any scroll (including nested scroll containers, via
+/// capture), window resize, and size changes of the anchor or content. Read it
+/// in the style closure that calls [`compute_floating_position`] so the popup
+/// follows its anchor. Listeners and observers are removed when it closes or the
+/// owner is disposed.
+pub fn use_floating_updates<A, C>(open: Signal<bool>, anchor: A, content: C) -> Signal<u32>
+where
+    A: Fn() -> Option<web_sys::Element> + 'static,
+    C: Fn() -> Option<web_sys::Element> + 'static,
+{
+    use leptos::__reexports::send_wrapper::SendWrapper;
+    use leptos::wasm_bindgen::JsCast;
+    use leptos::wasm_bindgen::closure::Closure;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    let tick = RwSignal::new(0u32);
+
+    Effect::new(move |_| {
+        if !open.get() {
+            return;
+        }
+        let pending = Rc::new(Cell::new(false));
+        let schedule = {
+            let pending = pending.clone();
+            move || {
+                if pending.replace(true) {
+                    return;
+                }
+                let pending = pending.clone();
+                request_animation_frame(move || {
+                    pending.set(false);
+                    let _ = tick.try_update(|n| *n = n.wrapping_add(1));
+                });
+            }
+        };
+
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        let target: web_sys::EventTarget = window.into();
+        let s = schedule.clone();
+        super::use_event_listener(target.clone(), "scroll", true, move |_| s());
+        let s = schedule.clone();
+        super::use_event_listener(target, "resize", false, move |_| s());
+
+        let s = schedule.clone();
+        let cb = Closure::<dyn Fn()>::new(move || s());
+        if let Ok(observer) = web_sys::ResizeObserver::new(cb.as_ref().unchecked_ref()) {
+            let held = SendWrapper::new((observer.clone(), cb));
+            for el in [anchor(), content()].into_iter().flatten() {
+                observer.observe(&el);
+            }
+            on_cleanup(move || {
+                let (observer, _cb) = held.take();
+                observer.disconnect();
+            });
+        }
+        // Content created by `<Show>` mounts after this effect; re-measure.
+        schedule();
+    });
+
+    tick.into()
 }

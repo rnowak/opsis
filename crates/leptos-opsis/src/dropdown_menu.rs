@@ -380,12 +380,23 @@ pub fn DropdownMenuContent(
     }
 
     if portal {
+        #[cfg(feature = "hydrate")]
+        let tick = crate::hooks::use_floating_updates(
+            open.into(),
+            move || {
+                ctx.trigger_ref
+                    .get_untracked()
+                    .and_then(|e| e.first_element_child())
+            },
+            move || content_ref.get_untracked().map(|e| e.into()),
+        );
         let style = move || {
             if !open.get() {
                 return String::new();
             }
             #[cfg(feature = "hydrate")]
             {
+                tick.track();
                 let Some(el) = ctx.trigger_ref.get() else {
                     return String::new();
                 };

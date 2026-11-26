@@ -19,7 +19,9 @@ pub fn use_focus_restore(active: Signal<bool>) {
         } else {
             if let Some(el) = prev_focus.get_value() {
                 request_animation_frame(move || {
-                    let _ = el.focus();
+                    if el.is_connected() {
+                        let _ = el.focus();
+                    }
                 });
             }
         }

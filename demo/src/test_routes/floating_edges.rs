@@ -2,6 +2,7 @@ use leptos::prelude::*;
 use leptos_opsis::button::Button;
 use leptos_opsis::dialog::*;
 use leptos_opsis::popover::*;
+use leptos_opsis::sheet::*;
 use leptos_opsis::tooltip::*;
 
 /// Test route for floating viewport clamping and tooltip click-suppression.
@@ -97,6 +98,63 @@ pub fn FloatingEdgesTest() -> impl IntoView {
                     </Tooltip>
                 </TooltipProvider>
             </div>
+        </div>
+    }
+}
+
+/// A popover inside a nested scroll container, plus a Sheet opened from a Dialog
+/// to check activation-ordered focus trapping across modal kinds.
+#[component]
+pub fn FloatingScrollTest() -> impl IntoView {
+    let dialog_open = RwSignal::new(false);
+    let sheet_open = RwSignal::new(false);
+
+    view! {
+        <div data-testid="floating-scroll-page" style="padding:32px;">
+            <div
+                data-testid="scroller"
+                style="height:300px;width:400px;overflow:auto;border:1px solid gray;"
+            >
+                <div style="height:200px;"></div>
+                <Popover>
+                    <PopoverTrigger>
+                        <Button attr:data-testid="scroll-popover-trigger">"Open"</Button>
+                    </PopoverTrigger>
+                    <PopoverContent>
+                        <p data-testid="scroll-popover-body">"Follows the trigger"</p>
+                    </PopoverContent>
+                </Popover>
+                <div style="height:800px;"></div>
+            </div>
+
+            <Button
+                on:click=move |_| dialog_open.set(true)
+                attr:data-testid="modal-dialog-trigger"
+            >
+                "Open dialog"
+            </Button>
+            <Dialog open=dialog_open on_open_change=Callback::new(move |v| dialog_open.set(v))>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>"Dialog"</DialogTitle>
+                    </DialogHeader>
+                    <Button
+                        on:click=move |_| sheet_open.set(true)
+                        attr:data-testid="modal-sheet-trigger"
+                    >
+                        "Open sheet"
+                    </Button>
+                </DialogContent>
+            </Dialog>
+            <Sheet open=sheet_open on_open_change=Callback::new(move |v| sheet_open.set(v))>
+                <SheetContent>
+                    <SheetHeader>
+                        <SheetTitle>"Sheet"</SheetTitle>
+                    </SheetHeader>
+                    <Button attr:data-testid="sheet-action">"Sheet action"</Button>
+                </SheetContent>
+            </Sheet>
+            <input data-testid="modal-outside-input" />
         </div>
     }
 }

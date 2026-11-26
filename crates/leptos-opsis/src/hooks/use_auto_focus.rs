@@ -3,32 +3,53 @@ use leptos::wasm_bindgen::JsCast;
 
 use super::use_escape_dismiss::FOCUSABLE_SELECTOR;
 
-/// Auto-focus the first focusable element within a container when `active`
+/// Auto-focus the first focusable element inside `content` when `active`
 /// becomes true.
 ///
-/// Uses `requestAnimationFrame` to ensure the DOM is painted before attempting
-/// focus, which is required when the container is conditionally rendered
-/// (e.g. inside `<Show>`).
-///
-/// `container_selector` is a CSS selector that identifies the container element
-/// (e.g. `[data-slot='dialog-content']`).
-pub fn use_auto_focus(container_selector: &'static str, active: Signal<bool>) {
+/// Uses `requestAnimationFrame` so conditionally rendered content (e.g. inside
+/// `<Show>`) is mounted first. The lookup is scoped to the owned content
+/// element, and a frame that is overtaken by a close/reopen or by disposal
+/// does nothing.
+pub fn use_auto_focus<E>(content: NodeRef<E>, active: Signal<bool>)
+where
+    E: leptos::html::ElementType + 'static,
+    E::Output: JsCast + Clone + 'static,
+{
+    let generation = StoredValue::new(0u32);
     Effect::new(move |_| {
-        if active.get() {
-            request_animation_frame(move || {
-                if let Ok(Some(content)) = document().query_selector(container_selector)
-                    && let Ok(focusables) = content.query_selector_all(FOCUSABLE_SELECTOR)
-                {
-                    for i in 0..focusables.length() {
-                        if let Some(el) = focusables.item(i)
-                            && let Ok(html_el) = el.dyn_into::<web_sys::HtmlElement>()
-                        {
-                            let _ = html_el.focus();
-                            break;
-                        }
+        let is_active = active.get();
+        let current = generation
+            .try_update_value(|g| {
+                *g = g.wrapping_add(1);
+                *g
+            })
+            .unwrap_or(0);
+        if !is_active {
+            return;
+        }
+        request_animation_frame(move || {
+            if generation.try_get_value() != Some(current)
+                || !active.try_get_untracked().unwrap_or(false)
+            {
+                return;
+            }
+            let Some(root) = content
+                .try_get_untracked()
+                .flatten()
+                .and_then(|el| el.dyn_into::<web_sys::Element>().ok())
+            else {
+                return;
+            };
+            if let Ok(focusables) = root.query_selector_all(FOCUSABLE_SELECTOR) {
+                for i in 0..focusables.length() {
+                    if let Some(el) = focusables.item(i)
+                        && let Ok(html_el) = el.dyn_into::<web_sys::HtmlElement>()
+                    {
+                        let _ = html_el.focus();
+                        break;
                     }
                 }
-            });
-        }
+            }
+        });
     });
 }

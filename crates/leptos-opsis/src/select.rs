@@ -262,12 +262,19 @@ pub fn SelectContent(#[prop(optional, into)] class: String, children: Children) 
 
     // Compute fixed position style from the trigger's bounding rect.
     // Auto-flips to open above the trigger when there isn't enough room below.
+    #[cfg(feature = "hydrate")]
+    let tick = crate::hooks::use_floating_updates(
+        open.into(),
+        move || ctx.trigger_ref.get_untracked().map(|e| e.into()),
+        move || content_ref.get_untracked().map(|e| e.into()),
+    );
     let style = move || {
         if !open.get() {
             return String::new();
         }
         #[cfg(feature = "hydrate")]
         {
+            tick.track();
             let Some(btn) = ctx.trigger_ref.get() else {
                 return String::new();
             };

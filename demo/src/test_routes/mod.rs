@@ -6,6 +6,7 @@ pub mod dismiss_stack;
 pub mod dropdown;
 pub mod floating_edges;
 pub mod live_region;
+pub mod navigation_guard;
 pub mod popover;
 pub mod radio_group;
 pub mod scroll_into_view;

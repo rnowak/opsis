@@ -12,7 +12,7 @@ leptos_router = { version = "0.8" }
 leptos_axum = { version = "0.8", optional = true }
 
 cfg-if = "1"
-web-sys = { version = "0.3", features = ["Window", "Storage", "Document", "Element", "HtmlElement", "DomTokenList", "MediaQueryList", "DomRect", "CssStyleDeclaration", "NodeList", "ScrollIntoViewOptions", "ScrollLogicalPosition", "Navigator"], optional = true }
+web-sys = { version = "0.3", features = ["Window", "Storage", "Document", "Element", "HtmlElement", "DomTokenList", "MediaQueryList", "DomRect", "CssStyleDeclaration", "NodeList", "ScrollIntoViewOptions", "ScrollLogicalPosition", "Navigator", "ResizeObserver"], optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 leptos-opsis-macros = { version = "0.1.0", path = "../leptos-opsis-macros", optional = true }
 

@@ -206,12 +206,23 @@ pub fn TooltipContent(
     let open = ctx.open;
     let side_str = side.as_str();
 
+    #[cfg(feature = "hydrate")]
+    let tick = crate::hooks::use_floating_updates(
+        open.into(),
+        move || {
+            ctx.trigger_ref
+                .get_untracked()
+                .and_then(|e| e.first_element_child())
+        },
+        || None,
+    );
     let style = move || {
         if !open.get() {
             return String::new();
         }
         #[cfg(feature = "hydrate")]
         {
+            tick.track();
             let Some(el) = ctx.trigger_ref.get() else {
                 return String::new();
             };

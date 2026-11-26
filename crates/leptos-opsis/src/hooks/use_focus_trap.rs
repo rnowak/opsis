@@ -88,3 +88,64 @@ pub fn handle_focus_trap(e: &leptos::ev::KeyboardEvent) -> bool {
 
     false
 }
+
+thread_local! {
+    static MODAL_STACK: std::cell::RefCell<Vec<u64>> = const { std::cell::RefCell::new(Vec::new()) };
+    static NEXT_MODAL: std::cell::Cell<u64> = const { std::cell::Cell::new(1) };
+}
+
+/// Keep focus inside an open modal (second layer of the focus trap, next to
+/// [`handle_focus_trap`]).
+///
+/// Open modals form a stack ordered by *activation*, so with stacked
+/// Dialog/Sheet only the most recently opened one redirects stray focus back
+/// into its own `content`, regardless of DOM order.
+pub fn use_modal_focus_guard(open: Signal<bool>, content: NodeRef<leptos::html::Div>) {
+    let token: StoredValue<Option<u64>> = StoredValue::new(None);
+
+    let release = move || {
+        if let Some(Some(t)) = token.try_update_value(|t| t.take()) {
+            MODAL_STACK.with_borrow_mut(|s| s.retain(|x| *x != t));
+        }
+    };
+
+    Effect::new(move |_| {
+        if open.get() {
+            if token.try_get_value().flatten().is_none() {
+                let t = NEXT_MODAL.with(|n| {
+                    let t = n.get();
+                    n.set(t + 1);
+                    t
+                });
+                MODAL_STACK.with_borrow_mut(|s| s.push(t));
+                token.try_set_value(Some(t));
+            }
+        } else {
+            release();
+        }
+    });
+    on_cleanup(release);
+
+    super::use_window_listener(leptos::ev::focusin, move |_| {
+        let Some(me) = token.try_get_value().flatten() else {
+            return;
+        };
+        if MODAL_STACK.with_borrow(|s| s.last().copied()) != Some(me) {
+            return;
+        }
+        let Some(root) = content.try_get_untracked().flatten() else {
+            return;
+        };
+        let Some(active) = document().active_element() else {
+            return;
+        };
+        if root.contains(Some(&active)) {
+            return;
+        }
+        if let Ok(Some(first)) = root.query_selector(FOCUSABLE_SELECTOR)
+            && let Ok(el) = first.dyn_into::<web_sys::HtmlElement>()
+        {
+            let _ = el.focus();
+        }
+    });
+}

@@ -198,59 +198,18 @@ pub fn DialogContent(
 
     let title_id = ctx.title_id.get_value();
 
+    let content_ref = NodeRef::<leptos::html::Div>::new();
+
     // Store the element that was focused before the dialog opened so we can
     // restore focus on close.
     #[cfg(feature = "hydrate")]
     {
-        use leptos::ev::focusin;
-        use leptos::wasm_bindgen::JsCast;
-
         let open_signal = Signal::derive(move || open.get());
         use_escape_dismiss(open_signal, move || ctx.request_close());
         use_focus_restore(open_signal);
-        use_auto_focus("[data-slot='dialog-content']", open_signal);
+        use_auto_focus(content_ref, open_signal);
 
-        // Trap focus within the dialog by intercepting focusin events at
-        // window level. If focus moves to an element outside the *topmost*
-        // open dialog, redirect it to the first focusable element inside.
-        // When multiple dialogs are stacked (e.g. confirm on top of edit),
-        // only the topmost one traps — we find it via query_selector_all
-        // and take the last match (highest in DOM order = last rendered).
-        crate::hooks::use_window_listener(focusin, move |_e: leptos::ev::FocusEvent| {
-            if !open.try_get_untracked().unwrap_or(false) {
-                return;
-            }
-            let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
-                return;
-            };
-            let Some(active) = doc.active_element() else {
-                return;
-            };
-            // Find the topmost (last in DOM) open dialog
-            let Ok(all) = doc.query_selector_all("[data-slot='dialog-content'][data-state='open']")
-            else {
-                return;
-            };
-            let len = all.length();
-            if len == 0 {
-                return;
-            }
-            let Some(content) = all.item(len - 1) else {
-                return;
-            };
-            // If focus is already inside the topmost dialog, nothing to do
-            if content.contains(Some(&active)) {
-                return;
-            }
-            // Redirect focus to the first focusable element inside
-            let content_el: &web_sys::Element = content.unchecked_ref();
-            if let Ok(Some(first)) =
-                content_el.query_selector(crate::hooks::use_escape_dismiss::FOCUSABLE_SELECTOR)
-                && let Ok(el) = first.dyn_into::<web_sys::HtmlElement>()
-            {
-                let _ = el.focus();
-            }
-        });
+        crate::hooks::use_modal_focus_guard(open_signal, content_ref);
     }
 
     view! {
@@ -268,6 +227,7 @@ pub fn DialogContent(
                 />
                 // Content — focus trap via Tab/Shift+Tab interception
                 <div
+                    node_ref=content_ref
                     data-slot="dialog-content"
                     data-state="open"
                     class=content_classes.clone()

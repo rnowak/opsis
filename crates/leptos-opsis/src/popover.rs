@@ -81,7 +81,7 @@ pub fn Popover(
     #[cfg(feature = "hydrate")]
     {
         let active = Signal::derive(move || open.get());
-        use_auto_focus("[data-slot='popover-content']", active);
+        use_auto_focus(content_ref, active);
         use_focus_restore(active);
         crate::hooks::use_escape_dismiss(active, move || open.set(false));
     }
@@ -157,12 +157,23 @@ pub fn PopoverContent(
     let side_str = side.as_str();
     let _ = (&align, &side); // used inside #[cfg(feature = "hydrate")]
 
+    #[cfg(feature = "hydrate")]
+    let tick = crate::hooks::use_floating_updates(
+        open.into(),
+        move || {
+            ctx.trigger_ref
+                .get_untracked()
+                .and_then(|e| e.first_element_child())
+        },
+        move || ctx.content_ref.get_untracked().map(|e| e.into()),
+    );
     let style = move || {
         if !open.get() {
             return String::new();
         }
         #[cfg(feature = "hydrate")]
         {
+            tick.track();
             let Some(el) = ctx.trigger_ref.get() else {
                 return String::new();
             };
