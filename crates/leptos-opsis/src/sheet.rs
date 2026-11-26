@@ -1,5 +1,4 @@
 use leptos::prelude::*;
-use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 #[cfg(feature = "hydrate")]
@@ -9,12 +8,6 @@ use crate::icons::XIcon;
 // ---------------------------------------------------------------------------
 // Unique ID generation for ARIA attributes
 // ---------------------------------------------------------------------------
-
-static SHEET_ID_COUNTER: AtomicU32 = AtomicU32::new(0);
-
-fn next_sheet_id() -> u32 {
-    SHEET_ID_COUNTER.fetch_add(1, Ordering::Relaxed)
-}
 
 // ---------------------------------------------------------------------------
 // Side variant
@@ -135,12 +128,12 @@ pub fn Sheet(
     children: Children,
 ) -> impl IntoView {
     let open = open.unwrap_or_else(|| RwSignal::new(false));
-    let id = next_sheet_id();
+    let id = crate::hooks::use_id("sheet", None);
     provide_context(SheetContext {
         open,
         on_open_change,
-        title_id: StoredValue::new(format!("sheet-title-{id}")),
-        description_id: StoredValue::new(format!("sheet-desc-{id}")),
+        title_id: StoredValue::new(format!("{id}-title")),
+        description_id: StoredValue::new(format!("{id}-desc")),
     });
 
     // Lock body scroll while sheet is open.

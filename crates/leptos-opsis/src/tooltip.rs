@@ -34,9 +34,6 @@ impl TooltipSide {
 
 // -- Context --------------------------------------------------------------
 
-/// Unique counter for generating tooltip instance IDs.
-static TOOLTIP_INSTANCE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-
 #[derive(Clone, Copy)]
 struct TooltipContext {
     open: RwSignal<bool>,
@@ -77,8 +74,7 @@ pub fn TooltipProvider(children: Children) -> impl IntoView {
 /// ```
 #[component]
 pub fn Tooltip(children: Children) -> impl IntoView {
-    let instance_id = TOOLTIP_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let content_id = format!("tooltip-{instance_id}");
+    let content_id = crate::hooks::use_id("tooltip", None);
 
     let open = RwSignal::new(false);
     let trigger_ref = NodeRef::new();

@@ -10,6 +10,7 @@ use leptos::wasm_bindgen::JsCast;
 struct TabsContext {
     value: RwSignal<String>,
     orientation: TabsOrientation,
+    uid: StoredValue<String>,
 }
 
 // ---------------------------------------------------------------------------
@@ -147,6 +148,7 @@ pub fn Tabs(
     provide_context(TabsContext {
         value: active,
         orientation,
+        uid: StoredValue::new(crate::hooks::use_id("tabs", None)),
     });
 
     let classes = format!("{TABS_BASE} {class}");
@@ -255,9 +257,9 @@ pub fn TabsTrigger(
             data-slot="tabs-trigger"
             type="button"
             role="tab"
-            id=format!("tab-{val_id}")
+            id=format!("{}-tab-{val_id}", ctx.uid.get_value())
             aria-selected=move || if is_active.get() { "true" } else { "false" }
-            aria-controls=format!("tabpanel-{}", value)
+            aria-controls=format!("{}-panel-{}", ctx.uid.get_value(), value)
             data-state=move || if is_active.get() { "active" } else { "inactive" }
             tabindex=move || if is_active.get() { "0" } else { "-1" }
             disabled=disabled
@@ -300,8 +302,8 @@ pub fn TabsContent(
             <div
                 data-slot="tabs-content"
                 role="tabpanel"
-                id=format!("tabpanel-{value}")
-                aria-labelledby=format!("tab-{value}")
+                id=format!("{}-panel-{value}", ctx.uid.get_value())
+                aria-labelledby=format!("{}-tab-{value}", ctx.uid.get_value())
                 tabindex="0"
                 class=classes.clone()
             >

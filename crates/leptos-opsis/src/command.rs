@@ -44,17 +44,14 @@ const COMMAND_ITEM_BASE: &str = "cn-command-item group/command-item";
 
 // -- Command (root) -------------------------------------------------------
 
-/// Unique counter for generating Command instance IDs.
-static COMMAND_INSTANCE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-
 /// Root component for a searchable command list.
 ///
 /// Provides a search context. Place `CommandInput`, `CommandList`, etc.
 /// as children.
 #[component]
 pub fn Command(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
-    let instance_id = COMMAND_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let id_prefix = format!("cmd-{instance_id}");
+    let instance_id = crate::hooks::use_id("cmd", None);
+    let id_prefix = instance_id.clone();
 
     let search = RwSignal::new(String::new());
     let visible_count = RwSignal::new(0usize);
@@ -79,7 +76,8 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
     {
         use leptos::ev::keydown;
 
-        let listbox_id = format!("cmd-{instance_id}-listbox");
+        let instance_id = instance_id.clone();
+        let listbox_id = format!("{instance_id}-listbox");
         let listbox_id_clone = listbox_id.clone();
 
         crate::hooks::use_window_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
@@ -179,7 +177,7 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
     let classes = format!("{} {}", COMMAND_BASE, class);
 
     view! {
-        <div data-slot="command" data-cmd-id=instance_id.to_string() class=classes>
+        <div data-slot="command" data-cmd-id=instance_id.clone() class=classes>
             {children()}
         </div>
     }

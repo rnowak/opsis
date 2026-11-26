@@ -13,6 +13,7 @@ pub mod use_floating;
 pub mod use_focus_restore;
 #[cfg(feature = "hydrate")]
 pub mod use_focus_trap;
+pub mod use_id;
 pub mod use_persisted;
 #[cfg(feature = "hydrate")]
 pub mod use_scroll_lock;
@@ -36,6 +37,7 @@ pub use use_floating::*;
 pub use use_focus_restore::*;
 #[cfg(feature = "hydrate")]
 pub use use_focus_trap::*;
+pub use use_id::*;
 pub use use_persisted::*;
 #[cfg(feature = "hydrate")]
 pub use use_scroll_lock::*;

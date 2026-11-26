@@ -1,5 +1,4 @@
 use leptos::prelude::*;
-use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 #[cfg(feature = "hydrate")]
@@ -9,12 +8,6 @@ use crate::icons::XIcon;
 // ---------------------------------------------------------------------------
 // Unique ID generation for ARIA attributes
 // ---------------------------------------------------------------------------
-
-static DIALOG_ID_COUNTER: AtomicU32 = AtomicU32::new(0);
-
-fn next_dialog_id() -> u32 {
-    DIALOG_ID_COUNTER.fetch_add(1, Ordering::Relaxed)
-}
 
 // ---------------------------------------------------------------------------
 // Context
@@ -108,7 +101,7 @@ pub fn Dialog(
     children: Children,
 ) -> impl IntoView {
     let open = open.unwrap_or_else(|| RwSignal::new(false));
-    let id = next_dialog_id();
+    let id = crate::hooks::use_id("dialog", None);
 
     // Lock body scroll while any dialog is open.
     #[cfg(feature = "hydrate")]
@@ -130,8 +123,8 @@ pub fn Dialog(
         let ctx = DialogContext {
             open,
             on_open_change,
-            title_id: StoredValue::new(format!("dialog-title-{id}")),
-            description_id: StoredValue::new(format!("dialog-desc-{id}")),
+            title_id: StoredValue::new(format!("{id}-title")),
+            description_id: StoredValue::new(format!("{id}-desc")),
         };
         provide_context(ctx);
 
