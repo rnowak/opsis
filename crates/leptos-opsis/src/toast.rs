@@ -93,14 +93,18 @@ impl ToastContext {
 
     fn dismiss(&self, id: u64) {
         // Mark as dismissing (triggers exit animation).
-        if let Some(t) = self.toasts.read_untracked().iter().find(|t| t.id == id) {
-            t.dismissing.set(true);
+        if let Some(t) = self
+            .toasts
+            .try_read_untracked()
+            .and_then(|v| v.iter().find(|t| t.id == id).cloned())
+        {
+            let _ = t.dismissing.try_set(true);
         }
         // Remove after animation duration.
         let toasts = self.toasts;
         set_timeout(
             move || {
-                toasts.update(|v| v.retain(|t| t.id != id));
+                let _ = toasts.try_update(|v| v.retain(|t| t.id != id));
             },
             std::time::Duration::from_millis(150),
         );

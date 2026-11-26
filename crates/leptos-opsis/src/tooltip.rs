@@ -148,54 +148,51 @@ pub fn TooltipTrigger(children: Children) -> impl IntoView {
             // (not mouseleave) because mouseleave fires spuriously when a
             // dialog overlay appears over the trigger.
             let suppressed = Rc::new(Cell::new(false));
+            let target: web_sys::EventTarget = child.into();
+            // Signals live in the tooltip's owner; use checked writes since
+            // listeners can fire during teardown.
+            let listen = |name: &'static str, f: Box<dyn Fn()>| {
+                crate::hooks::use_event_listener(target.clone(), name, false, move |_| f());
+            };
 
-            let enter_suppressed = suppressed.clone();
-            let enter_open = open;
-            let enter_cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                enter_suppressed.set(false);
-                enter_open.set(true);
-            }));
-            let _ = child
-                .add_event_listener_with_callback("mouseenter", enter_cb.as_ref().unchecked_ref());
-            enter_cb.forget();
-
-            let leave_open = open;
-            let leave_cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                leave_open.set(false);
-            }));
-            let _ = child
-                .add_event_listener_with_callback("mouseleave", leave_cb.as_ref().unchecked_ref());
-            leave_cb.forget();
-
+            let s = suppressed.clone();
+            listen(
+                "mouseenter",
+                Box::new(move || {
+                    s.set(false);
+                    let _ = open.try_set(true);
+                }),
+            );
+            listen(
+                "mouseleave",
+                Box::new(move || {
+                    let _ = open.try_set(false);
+                }),
+            );
             // Dismiss on click and suppress until pointer leaves.
-            let click_suppressed = suppressed.clone();
-            let click_open = open;
-            let click_cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                click_suppressed.set(true);
-                click_open.set(false);
-            }));
-            let _ = child
-                .add_event_listener_with_callback("pointerdown", click_cb.as_ref().unchecked_ref());
-            click_cb.forget();
-
-            let focus_suppressed = suppressed.clone();
-            let focus_open = open;
-            let focus_cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                if !focus_suppressed.get() {
-                    focus_open.set(true);
-                }
-            }));
-            let _ = child
-                .add_event_listener_with_callback("focusin", focus_cb.as_ref().unchecked_ref());
-            focus_cb.forget();
-
-            let blur_open = open;
-            let blur_cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                blur_open.set(false);
-            }));
-            let _ = child
-                .add_event_listener_with_callback("focusout", blur_cb.as_ref().unchecked_ref());
-            blur_cb.forget();
+            let s = suppressed.clone();
+            listen(
+                "pointerdown",
+                Box::new(move || {
+                    s.set(true);
+                    let _ = open.try_set(false);
+                }),
+            );
+            let s = suppressed.clone();
+            listen(
+                "focusin",
+                Box::new(move || {
+                    if !s.get() {
+                        let _ = open.try_set(true);
+                    }
+                }),
+            );
+            listen(
+                "focusout",
+                Box::new(move || {
+                    let _ = open.try_set(false);
+                }),
+            );
         });
     }
 

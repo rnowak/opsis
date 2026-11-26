@@ -251,7 +251,7 @@ pub fn DropdownMenuContent(
         });
 
         // Keyboard navigation while open
-        let nav_handle = window_event_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
+        crate::hooks::use_window_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
             if !open.try_get_untracked().unwrap_or(false) {
                 return;
             }
@@ -331,7 +331,6 @@ pub fn DropdownMenuContent(
                 }
             }
         });
-        on_cleanup(move || drop(nav_handle));
     }
 
     if portal {
@@ -699,7 +698,8 @@ pub fn DropdownMenuSubTrigger(
 // -- DropdownMenuSubContent ------------------------------------------------
 
 // No overflow-hidden: it would clip the `before:` hover bridge across the gap.
-const DROPDOWN_SUB_CONTENT_BASE: &str = "cn-dropdown-menu-sub-content cn-menu-target z-50 min-w-[8rem]";
+const DROPDOWN_SUB_CONTENT_BASE: &str =
+    "cn-dropdown-menu-sub-content cn-menu-target z-50 min-w-[8rem]";
 
 /// Floating panel for a submenu, positioned to the right of the trigger.
 #[component]

@@ -6,8 +6,6 @@ pub use menu::*;
 
 use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
-use leptos::wasm_bindgen::JsCast;
-#[cfg(feature = "hydrate")]
 use leptos::web_sys;
 
 use crate::sheet::{Sheet, SheetContent, SheetSide};
@@ -202,22 +200,11 @@ pub fn SidebarProvider(
 
     #[cfg(feature = "hydrate")]
     {
-        use leptos::prelude::Effect;
-        Effect::new(move |_| {
-            let Some(window) = web_sys::window() else {
-                return;
-            };
-            let closure = wasm_bindgen::closure::Closure::<dyn Fn(web_sys::KeyboardEvent)>::wrap(
-                Box::new(move |e: web_sys::KeyboardEvent| {
-                    if e.key() == "b" && (e.meta_key() || e.ctrl_key()) {
-                        e.prevent_default();
-                        open.update(|v| *v = !*v);
-                    }
-                }),
-            );
-            let _ = window
-                .add_event_listener_with_callback("keydown", closure.as_ref().unchecked_ref());
-            closure.forget();
+        crate::hooks::use_window_listener(leptos::ev::keydown, move |e: web_sys::KeyboardEvent| {
+            if e.key() == "b" && (e.meta_key() || e.ctrl_key()) {
+                e.prevent_default();
+                let _ = open.try_update(|v| *v = !*v);
+            }
         });
     }
 

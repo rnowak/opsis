@@ -326,11 +326,13 @@ Never use `.get()` or `.set()` in window listeners — they panic on disposed si
 
 ### `window_event_listener` cleanup
 
-Store the handle and drop it in `on_cleanup`:
+`WindowListenerHandle` has **no `Drop` impl** — dropping it leaves the listener attached. Call `.remove()` in `on_cleanup`, or use the `hooks::use_window_listener` helper (and `use_event_listener` for element/capture listeners):
 
 ```rust
+use_window_listener(ev::keydown, move |e| { ... });
+// or manually:
 let handle = window_event_listener(ev::keydown, move |e| { ... });
-on_cleanup(move || drop(handle));
+on_cleanup(move || handle.remove());
 ```
 
 ### CSS containing block — `position: fixed` inside transforms

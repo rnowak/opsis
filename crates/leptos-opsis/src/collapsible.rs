@@ -1,6 +1,4 @@
 use leptos::prelude::*;
-#[cfg(feature = "hydrate")]
-use leptos::wasm_bindgen::JsCast;
 
 use crate::hooks::use_persisted::use_persisted_bool;
 
@@ -153,16 +151,12 @@ pub fn CollapsibleContent(
     let ready = RwSignal::new(false);
     #[cfg(feature = "hydrate")]
     {
-        use leptos::prelude::Effect;
+        // Enable transitions after one frame (hydration correction is done).
+        // One-shot frame callback; `try_set` tolerates owner disposal.
         Effect::new(move |_| {
-            if let Some(window) = web_sys::window() {
-                // Enable transitions after one frame (hydration correction is done).
-                let cb = wasm_bindgen::closure::Closure::<dyn Fn()>::wrap(Box::new(move || {
-                    ready.set(true);
-                }));
-                let _ = window.request_animation_frame(cb.as_ref().unchecked_ref());
-                cb.forget();
-            }
+            request_animation_frame(move || {
+                let _ = ready.try_set(true);
+            });
         });
     }
 

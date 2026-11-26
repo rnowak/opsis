@@ -25,6 +25,25 @@ pub struct TypeaheadState {
 struct TypeaheadInner {
     buffer: String,
     timer_id: Option<i32>,
+    /// Keeps the scheduled callback alive; dropped when the timer fires,
+    /// is replaced, or the state is cleared.
+    timer_cb: Option<wasm_bindgen::closure::Closure<dyn FnMut()>>,
+}
+
+/// A typeahead key is exactly one Unicode scalar that is not a control char.
+fn is_typeahead_char(key: &str) -> bool {
+    let mut chars = key.chars();
+    matches!((chars.next(), chars.next()), (Some(c), None) if !c.is_control())
+}
+
+/// Repeating one character ("a", "aa", "aaa") cycles through matches
+/// instead of narrowing the prefix.
+fn cycle_char(query: &str) -> Option<&str> {
+    let first = query.chars().next()?;
+    query
+        .chars()
+        .all(|c| c == first)
+        .then(|| &query[..first.len_utf8()])
 }
 
 impl Default for TypeaheadState {
@@ -39,8 +58,20 @@ impl TypeaheadState {
             inner: Rc::new(RefCell::new(TypeaheadInner {
                 buffer: String::new(),
                 timer_id: None,
+                timer_cb: None,
             })),
         }
+    }
+
+    /// Cancel the pending reset timer and clear the buffer. Call from
+    /// `on_cleanup` of the owning component.
+    pub fn clear(&self) {
+        let mut inner = self.inner.borrow_mut();
+        if let (Some(id), Some(w)) = (inner.timer_id.take(), web_sys::window()) {
+            w.clear_timeout_with_handle(id);
+        }
+        inner.timer_cb = None;
+        inner.buffer.clear();
     }
 
     /// Process a keydown event for typeahead.
@@ -58,7 +89,7 @@ impl TypeaheadState {
         item_selector: &str,
     ) -> bool {
         // Only handle single printable characters (not modifiers, arrows, etc.)
-        if key.len() != 1 || key.chars().next().is_none_or(|c| c.is_control()) {
+        if !is_typeahead_char(key) {
             return false;
         }
 
@@ -67,10 +98,11 @@ impl TypeaheadState {
 
         // Clear any existing timeout
         {
-            let inner = state.borrow();
-            if let Some(id) = inner.timer_id {
+            let mut inner = state.borrow_mut();
+            if let Some(id) = inner.timer_id.take() {
                 web_sys::window().unwrap().clear_timeout_with_handle(id);
             }
+            inner.timer_cb = None;
         }
 
         // Append character to buffer
@@ -81,10 +113,12 @@ impl TypeaheadState {
 
         // Set new timeout to clear buffer
         let state_for_timeout = state.clone();
-        let cb = wasm_bindgen::closure::Closure::once_into_js(move || {
+        let cb = wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
             let mut inner = state_for_timeout.borrow_mut();
             inner.buffer.clear();
             inner.timer_id = None;
+            // Dropping the closure from inside its own invocation is unsafe;
+            // it is released on the next key press or `clear()`.
         });
         let timer_id = web_sys::window()
             .unwrap()
@@ -97,6 +131,7 @@ impl TypeaheadState {
         {
             let mut inner = state.borrow_mut();
             inner.timer_id = Some(timer_id);
+            inner.timer_cb = Some(cb);
         }
 
         // Search items for match
@@ -134,7 +169,9 @@ impl TypeaheadState {
 
         // For single-char queries, start searching from the item AFTER current
         // to allow cycling through items that start with the same letter.
-        let start = if query.len() == 1 {
+        let cycle = cycle_char(query);
+        let query = cycle.unwrap_or(query);
+        let start = if cycle.is_some() {
             current_idx.map_or(0, |i| (i + 1) % len)
         } else {
             0
@@ -158,5 +195,27 @@ impl TypeaheadState {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_single_unicode_scalars() {
+        assert!(is_typeahead_char("a"));
+        assert!(is_typeahead_char("å"));
+        assert!(is_typeahead_char("ø"));
+        assert!(!is_typeahead_char("Enter"));
+        assert!(!is_typeahead_char(""));
+        assert!(!is_typeahead_char("\n"));
+    }
+
+    #[test]
+    fn repeated_character_cycles() {
+        assert_eq!(cycle_char("å"), Some("å"));
+        assert_eq!(cycle_char("ååå"), Some("å"));
+        assert_eq!(cycle_char("ca"), None);
     }
 }

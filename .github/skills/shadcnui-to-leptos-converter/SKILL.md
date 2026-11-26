@@ -255,7 +255,7 @@ Copy `dark:` prefixed classes as-is. They work automatically via `@custom-varian
 
 - **No `std::sync::Mutex`** — panics on re-entry in WASM closures. Use `thread_local! { RefCell<T> }`.
 - **Disposed signals** — window listeners outlive components. Use `try_get_untracked()` / `try_set()`, never `.get()` / `.set()`.
-- **`window_event_listener` cleanup** — `on_cleanup(move || drop(handle))`.
+- **`window_event_listener` cleanup** — `WindowListenerHandle` has no `Drop`; call `handle.remove()` in `on_cleanup` or use `hooks::use_window_listener`.
 
 ### CSS containing block
 

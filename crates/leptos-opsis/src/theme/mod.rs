@@ -3,8 +3,6 @@ mod customizer;
 pub use customizer::*;
 
 use leptos::prelude::*;
-#[cfg(feature = "hydrate")]
-use wasm_bindgen::JsCast;
 
 /// The three theme modes, matching shadcn's convention.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -746,16 +744,9 @@ pub fn ThemeProvider(
 
                     // Double-rAF to safely re-enable transitions.
                     if let Some(el) = disable_transitions {
-                        let inner = wasm_bindgen::closure::Closure::once(move || {
-                            let cb = wasm_bindgen::closure::Closure::once(move || {
-                                el.remove();
-                            });
-                            let _ = web_sys::window()
-                                .map(|w| w.request_animation_frame(cb.as_ref().unchecked_ref()));
-                            cb.forget();
+                        request_animation_frame(move || {
+                            request_animation_frame(move || el.remove());
                         });
-                        let _ = window.request_animation_frame(inner.as_ref().unchecked_ref());
-                        inner.forget();
                     }
                 }
 

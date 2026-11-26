@@ -38,7 +38,12 @@ pub fn use_navigation_guard() -> RwSignal<bool> {
 /// changes, showing a styled confirmation dialog before navigating.
 ///
 /// Place inside the `<Router>` and around your routes/layout. Only
-/// intercepts same-origin links (SPA navigation).
+/// intercepts same-origin link clicks; while dirty it also requests the
+/// browser's native warning on reload/close.
+///
+/// **Limitations:** programmatic `use_navigate` calls, router redirects and
+/// same-document Back/Forward navigation are not intercepted (the router
+/// exposes no public blocker and `popstate` cannot be cancelled).
 ///
 /// ```rust,ignore
 /// <Router>
@@ -60,11 +65,18 @@ pub fn NavigationGuard(children: Children) -> impl IntoView {
     #[cfg(feature = "hydrate")]
     {
         use leptos::wasm_bindgen::JsCast;
-        use leptos::wasm_bindgen::prelude::*;
         use leptos::web_sys;
 
-        let closure = Closure::<dyn Fn(web_sys::MouseEvent)>::wrap(Box::new(
-            move |ev: web_sys::MouseEvent| {
+        // Capture phase so we run before the router's bubbling listener.
+        let window_target: web_sys::EventTarget = web_sys::window().unwrap().into();
+        crate::hooks::use_event_listener(
+            window_target.clone(),
+            "click",
+            true,
+            move |ev: web_sys::Event| {
+                let Ok(ev) = ev.dyn_into::<web_sys::MouseEvent>() else {
+                    return;
+                };
                 // Only intercept unmodified left-clicks (same checks as the router).
                 if ev.default_prevented()
                     || ev.button() != 0
@@ -76,7 +88,7 @@ pub fn NavigationGuard(children: Children) -> impl IntoView {
                     return;
                 }
 
-                if !dirty.get_untracked() {
+                if !dirty.try_get_untracked().unwrap_or(false) {
                     return;
                 }
 
@@ -98,17 +110,17 @@ pub fn NavigationGuard(children: Children) -> impl IntoView {
                             return;
                         }
                         // Skip cross-origin links.
-                        let el_href = el.href();
+                        // Exact origin comparison: a prefix check would accept
+                        // e.g. https://example.com.evil.test.
                         let origin = web_sys::window()
                             .unwrap()
                             .location()
                             .origin()
                             .unwrap_or_default();
-                        if !el_href.starts_with(&origin) {
+                        if el.origin() != origin {
                             return;
                         }
-                        // Extract pathname (strip origin).
-                        href = Some(el_href[origin.len()..].to_string());
+                        href = Some(format!("{}{}{}", el.pathname(), el.search(), el.hash()));
                         break;
                     }
                 }
@@ -120,22 +132,18 @@ pub fn NavigationGuard(children: Children) -> impl IntoView {
                 // Block the navigation and show the confirmation dialog.
                 ev.prevent_default();
                 ev.stop_immediate_propagation();
-                pending_href.set(Some(target_href));
-                dialog_open.set(true);
+                let _ = pending_href.try_set(Some(target_href));
+                let _ = dialog_open.try_set(true);
             },
-        ));
+        );
 
-        // Capture phase so we run before the router's bubbling listener.
-        let _ = web_sys::window()
-            .unwrap()
-            .add_event_listener_with_callback_and_bool(
-                "click",
-                closure.as_ref().unchecked_ref(),
-                true, // capture
-            );
-
-        // Keep the closure alive for the lifetime of the app.
-        closure.forget();
+        // Reload / tab close / external navigation: ask the browser for its
+        // native confirmation while there are unsaved changes.
+        crate::hooks::use_event_listener(window_target, "beforeunload", false, move |ev| {
+            if dirty.try_get_untracked().unwrap_or(false) {
+                ev.prevent_default();
+            }
+        });
     }
 
     let nav = StoredValue::new(navigate);

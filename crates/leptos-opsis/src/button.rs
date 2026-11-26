@@ -71,12 +71,33 @@ impl ButtonSize {
     }
 }
 
+/// Native `type` of the rendered `<button>`. Defaults to `Button` so that
+/// buttons inside a `<form>` never submit unless explicitly requested.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ButtonType {
+    #[default]
+    Button,
+    Submit,
+    Reset,
+}
+
+impl ButtonType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Button => "button",
+            Self::Submit => "submit",
+            Self::Reset => "reset",
+        }
+    }
+}
+
 // -- Component ------------------------------------------------------------
 
 #[component]
 pub fn Button(
     #[prop(optional)] variant: ButtonVariant,
     #[prop(optional)] size: ButtonSize,
+    #[prop(optional)] button_type: ButtonType,
     #[prop(optional, into)] class: String,
     #[prop(optional, into)] disabled: MaybeProp<bool>,
     children: Children,
@@ -104,6 +125,7 @@ pub fn Button(
     view! {
         <button
             class=classes
+            type=button_type.as_str()
             disabled=move || disabled.get().unwrap_or(false)
             data-slot="button"
             data-variant=variant_str

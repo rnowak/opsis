@@ -87,78 +87,77 @@ pub fn RadioGroup(
         use leptos::ev::keydown;
         use wasm_bindgen::JsCast;
 
-        let _ =
-            leptos::prelude::window_event_listener(keydown, move |ev: web_sys::KeyboardEvent| {
-                let key = ev.key();
-                let is_arrow = matches!(
-                    key.as_str(),
-                    "ArrowDown" | "ArrowUp" | "ArrowLeft" | "ArrowRight" | "Home" | "End"
-                );
-                if !is_arrow {
-                    return;
-                }
+        crate::hooks::use_window_listener(keydown, move |ev: web_sys::KeyboardEvent| {
+            let key = ev.key();
+            let is_arrow = matches!(
+                key.as_str(),
+                "ArrowDown" | "ArrowUp" | "ArrowLeft" | "ArrowRight" | "Home" | "End"
+            );
+            if !is_arrow {
+                return;
+            }
 
-                // Only handle if focus is inside our container.
-                let Some(container_el) = container_ref.get() else {
-                    return;
-                };
-                let container: &web_sys::HtmlElement = &container_el;
-                let doc = leptos::prelude::document();
-                let Some(active) = doc.active_element() else {
-                    return;
-                };
-                if !container.contains(Some(&active)) {
-                    return;
-                }
+            // Only handle if focus is inside our container.
+            let Some(container_el) = container_ref.try_get_untracked().flatten() else {
+                return;
+            };
+            let container: &web_sys::HtmlElement = &container_el;
+            let doc = leptos::prelude::document();
+            let Some(active) = doc.active_element() else {
+                return;
+            };
+            if !container.contains(Some(&active)) {
+                return;
+            }
 
-                ev.prevent_default();
+            ev.prevent_default();
 
-                // Get all enabled radio items.
-                let Ok(items) = container.query_selector_all(RADIO_ITEM_SELECTOR) else {
-                    return;
-                };
+            // Get all enabled radio items.
+            let Ok(items) = container.query_selector_all(RADIO_ITEM_SELECTOR) else {
+                return;
+            };
 
-                let count = items.length() as usize;
-                if count == 0 {
-                    return;
-                }
+            let count = items.length() as usize;
+            if count == 0 {
+                return;
+            }
 
-                // Find currently focused index.
-                let mut current_idx: Option<usize> = None;
-                for i in 0..count {
-                    if let Some(node) = items.get(i as u32)
-                        && let Some(el) = node.dyn_ref::<web_sys::Element>()
-                        && *el == active
-                    {
-                        current_idx = Some(i);
-                        break;
-                    }
-                }
-
-                let idx = current_idx.unwrap_or(0);
-                let next_idx = match key.as_str() {
-                    "ArrowDown" | "ArrowRight" => (idx + 1) % count,
-                    "ArrowUp" | "ArrowLeft" => (idx + count - 1) % count,
-                    "Home" => 0,
-                    "End" => count - 1,
-                    _ => return,
-                };
-
-                // Focus the next item and select it.
-                if let Some(node) = items.get(next_idx as u32)
-                    && let Some(el) = node.dyn_ref::<web_sys::HtmlElement>()
+            // Find currently focused index.
+            let mut current_idx: Option<usize> = None;
+            for i in 0..count {
+                if let Some(node) = items.get(i as u32)
+                    && let Some(el) = node.dyn_ref::<web_sys::Element>()
+                    && *el == active
                 {
-                    el.focus().ok();
-                    crate::hooks::scroll_into_view_if_needed(el);
-                    // Get the item's value from data-value attribute.
-                    if let Some(val) = el.get_attribute("data-value") {
-                        let _ = current.try_set(val.clone());
-                        if let Some(cb) = on_value_change.as_ref() {
-                            cb.run(val);
-                        }
+                    current_idx = Some(i);
+                    break;
+                }
+            }
+
+            let idx = current_idx.unwrap_or(0);
+            let next_idx = match key.as_str() {
+                "ArrowDown" | "ArrowRight" => (idx + 1) % count,
+                "ArrowUp" | "ArrowLeft" => (idx + count - 1) % count,
+                "Home" => 0,
+                "End" => count - 1,
+                _ => return,
+            };
+
+            // Focus the next item and select it.
+            if let Some(node) = items.get(next_idx as u32)
+                && let Some(el) = node.dyn_ref::<web_sys::HtmlElement>()
+            {
+                el.focus().ok();
+                crate::hooks::scroll_into_view_if_needed(el);
+                // Get the item's value from data-value attribute.
+                if let Some(val) = el.get_attribute("data-value") {
+                    let _ = current.try_set(val.clone());
+                    if let Some(cb) = on_value_change.as_ref() {
+                        cb.run(val);
                     }
                 }
-            });
+            }
+        });
     }
 
     let classes = format!("{RADIO_GROUP_BASE} {class}");

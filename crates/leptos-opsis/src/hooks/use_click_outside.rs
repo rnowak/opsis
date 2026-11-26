@@ -19,11 +19,11 @@ pub fn use_click_outside(
 ) {
     use wasm_bindgen::JsCast;
 
-    let handle = window_event_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
-        if !active.get_untracked() {
+    crate::hooks::use_window_listener(leptos::ev::pointerdown, move |e: web_sys::PointerEvent| {
+        if !active.try_get_untracked().unwrap_or(false) {
             return;
         }
-        let Some(container) = container_ref.get_untracked() else {
+        let Some(container) = container_ref.try_get_untracked().flatten() else {
             return;
         };
         let container_el: &web_sys::HtmlElement = &container;
@@ -34,5 +34,4 @@ pub fn use_click_outside(
             on_outside();
         }
     });
-    on_cleanup(move || drop(handle));
 }

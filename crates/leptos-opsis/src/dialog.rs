@@ -225,7 +225,7 @@ pub fn DialogContent(
         // When multiple dialogs are stacked (e.g. confirm on top of edit),
         // only the topmost one traps — we find it via query_selector_all
         // and take the last match (highest in DOM order = last rendered).
-        let focus_guard = window_event_listener(focusin, move |_e: leptos::ev::FocusEvent| {
+        crate::hooks::use_window_listener(focusin, move |_e: leptos::ev::FocusEvent| {
             if !open.try_get_untracked().unwrap_or(false) {
                 return;
             }
@@ -260,7 +260,6 @@ pub fn DialogContent(
                 let _ = el.focus();
             }
         });
-        on_cleanup(move || drop(focus_guard));
     }
 
     view! {

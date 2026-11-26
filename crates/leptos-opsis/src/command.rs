@@ -82,7 +82,7 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
         let listbox_id = format!("cmd-{instance_id}-listbox");
         let listbox_id_clone = listbox_id.clone();
 
-        let nav_handle = window_event_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
+        crate::hooks::use_window_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
             // Only handle events when focus is inside this Command instance
             let doc = document();
             let Some(active) = doc.active_element() else {
@@ -174,7 +174,6 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
                 _ => {}
             }
         });
-        on_cleanup(move || drop(nav_handle));
     }
 
     let classes = format!("{} {}", COMMAND_BASE, class);

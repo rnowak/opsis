@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ButtonType` and `Button` prop `button_type`.
+- `hooks::use_window_listener` / `use_event_listener`: listeners removed on cleanup.
 - `UiStyle::Rhea` (new upstream style, `.style-rhea`).
 - `CustomUiStyleDef::extends(UiStyle)`: a custom style can build on a built-in
   style; `UiStyle::css_classes()` yields both classes.
@@ -29,8 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `CustomUiStyleDef` has a new `extends` field: build it with
   `CustomUiStyleDef::new(…)` (struct literals no longer compile).
-
-### Changed (continued)
+- **Migration:** `Button` now renders `type="button"` by default so it never
+  submits a surrounding `<form>`. Use `button_type=ButtonType::Submit` for
+  submit buttons.
 
 - Upstream pinned to `shadcn@4.23.1` (vendored styles, themes, `tailwind.css` and
   `defaults.css` regenerated).
@@ -43,6 +46,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Window/element listeners (Command, RadioGroup, Dialog, DropdownMenu, Sidebar
+  shortcut, Tooltip, click-outside, NavigationGuard) were never detached;
+  `drop(WindowListenerHandle)` does not remove them. They are now removed on
+  cleanup and late events no longer touch disposed signals.
+- Toast timers, Collapsible and theme-transition frame callbacks tolerate owner disposal.
+- Typeahead accepts non-ASCII characters (e.g. `å`), cycles on repeated characters
+  and cancels its reset timer.
+- NavigationGuard compared origins by string prefix; it now compares exactly and
+  warns on reload/close while dirty. Programmatic navigation and Back/Forward are not guarded.
 - Card rendered a thick border: the legacy `border`/`shadow-sm` from the old
   new-york defaults stacked on each style's `ring-1`.
 - `Field` no longer forces `gap-3` over the style's gap.

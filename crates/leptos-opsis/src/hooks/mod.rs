@@ -18,6 +18,8 @@ pub mod use_persisted;
 pub mod use_scroll_lock;
 #[cfg(feature = "hydrate")]
 pub mod use_typeahead;
+#[cfg(feature = "hydrate")]
+pub mod use_window_listener;
 
 pub use navigation_guard::*;
 #[cfg(feature = "hydrate")]
@@ -39,3 +41,5 @@ pub use use_persisted::*;
 pub use use_scroll_lock::*;
 #[cfg(feature = "hydrate")]
 pub use use_typeahead::*;
+#[cfg(feature = "hydrate")]
+pub use use_window_listener::*;
