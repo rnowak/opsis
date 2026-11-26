@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
 use leptos::wasm_bindgen::JsCast;
@@ -145,22 +146,24 @@ pub fn Tabs(
     children: Children,
 ) -> impl IntoView {
     let active = value.unwrap_or_else(|| RwSignal::new(default_value));
-    provide_context(TabsContext {
+    let ctx = TabsContext {
         value: active,
         orientation,
         uid: StoredValue::new(crate::hooks::use_id("tabs", None)),
-    });
+    };
 
     let classes = format!("{TABS_BASE} {class}");
 
     view! {
-        <div
-            data-slot="tabs"
-            data-orientation=orientation.as_str()
-            class=classes
-        >
-            {children()}
-        </div>
+        <Provider value=ctx>
+            <div
+                data-slot="tabs"
+                data-orientation=orientation.as_str()
+                class=classes
+            >
+                {children()}
+            </div>
+        </Provider>
     }
 }
 

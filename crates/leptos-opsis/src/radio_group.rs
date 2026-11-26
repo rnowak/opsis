@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 
 // -- Class strings --------------------------------------------------------
@@ -72,14 +73,6 @@ pub fn RadioGroup(
     let container_ref: NodeRef<leptos::html::Div> = NodeRef::new();
 
     // Provide context so RadioGroupItem can read/write the value.
-    provide_context(RadioGroupContext {
-        value: current,
-        container_ref,
-    });
-    // Also provide disabled state so items inherit it.
-    provide_context(RadioGroupDisabled(disabled));
-    // Provide the callback so items can notify.
-    provide_context(RadioGroupOnChange(on_value_change));
 
     // Keyboard navigation: Arrow keys move selection among items.
     #[cfg(feature = "hydrate")]
@@ -163,14 +156,23 @@ pub fn RadioGroup(
     let classes = format!("{RADIO_GROUP_BASE} {class}");
 
     view! {
-        <div
-            role="radiogroup"
-            data-slot="radio-group"
-            node_ref=container_ref
-            class=classes
-        >
-            {children()}
-        </div>
+        <Provider value=RadioGroupContext {
+            value: current,
+            container_ref,
+        }>
+            <Provider value=RadioGroupDisabled(disabled)>
+                <Provider value=RadioGroupOnChange(on_value_change)>
+                    <div
+                        role="radiogroup"
+                        data-slot="radio-group"
+                        node_ref=container_ref
+                        class=classes
+                    >
+                        {children()}
+                    </div>
+                </Provider>
+            </Provider>
+        </Provider>
         {move || {
             if has_name {
                 Some(view! {

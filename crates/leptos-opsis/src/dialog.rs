@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -109,31 +110,19 @@ pub fn Dialog(
         crate::hooks::use_scroll_lock(move || open.get());
     }
 
-    // Evaluate children INSIDE the reactive closure so that all reactive
-    // primitives created by children (<Show> scopes in DialogContent, Effects,
-    // etc.) are anchored to the RenderEffect's Owner — not the parent Owner.
-    // This prevents sibling Dialogs from cross-wiring context and ensures
-    // StoredValues live on the same Owner as the <Show> scopes that read them.
-    let children_cell = std::cell::Cell::new(Some(children));
-    let _scope = Trigger::new();
+    let ctx = DialogContext {
+        open,
+        on_open_change,
+        title_id: StoredValue::new(format!("{id}-title")),
+        description_id: StoredValue::new(format!("{id}-desc")),
+    };
 
-    move || {
-        _scope.track();
-
-        let ctx = DialogContext {
-            open,
-            on_open_change,
-            title_id: StoredValue::new(format!("{id}-title")),
-            description_id: StoredValue::new(format!("{id}-desc")),
-        };
-        provide_context(ctx);
-
-        let cv = children_cell.take().map(|c| c());
-        view! {
+    view! {
+        <Provider value=ctx>
             <div data-slot="dialog" class="contents">
-                {cv}
+                {children()}
             </div>
-        }
+        </Provider>
     }
 }
 

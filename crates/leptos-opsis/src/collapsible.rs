@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 
 use crate::hooks::use_persisted::use_persisted_bool;
@@ -58,13 +59,14 @@ pub fn Collapsible(
         Some(key) => use_persisted_bool(key, default_open),
         None => RwSignal::new(default_open),
     };
-    provide_context(CollapsibleContext { open });
-
     let persist_key = storage_key.unwrap_or_default();
     let state = move || if open.get() { "open" } else { "closed" };
 
+    let ctx = CollapsibleContext { open };
+
     if as_li {
         view! {
+            <Provider value=ctx>
             <li
                 data-slot=data_slot_extra.unwrap_or("collapsible")
                 data-collapsible=""
@@ -75,10 +77,12 @@ pub fn Collapsible(
             >
                 {children()}
             </li>
+            </Provider>
         }
         .into_any()
     } else {
         view! {
+            <Provider value=ctx>
             <div
                 data-slot="collapsible"
                 data-sidebar=data_sidebar
@@ -88,6 +92,7 @@ pub fn Collapsible(
             >
                 {children()}
             </div>
+            </Provider>
         }
         .into_any()
     }

@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -129,12 +130,12 @@ pub fn Sheet(
 ) -> impl IntoView {
     let open = open.unwrap_or_else(|| RwSignal::new(false));
     let id = crate::hooks::use_id("sheet", None);
-    provide_context(SheetContext {
+    let ctx = SheetContext {
         open,
         on_open_change,
         title_id: StoredValue::new(format!("{id}-title")),
         description_id: StoredValue::new(format!("{id}-desc")),
-    });
+    };
 
     // Lock body scroll while sheet is open.
     #[cfg(feature = "hydrate")]
@@ -143,9 +144,11 @@ pub fn Sheet(
     }
 
     view! {
-        <div data-slot="sheet" class="contents">
-            {children()}
-        </div>
+        <Provider value=ctx>
+            <div data-slot="sheet" class="contents">
+                {children()}
+            </div>
+        </Provider>
     }
 }
 

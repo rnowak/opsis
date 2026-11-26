@@ -4,6 +4,7 @@ use crate::hooks::use_floating::{
 };
 #[cfg(feature = "hydrate")]
 use crate::hooks::{use_auto_focus, use_focus_restore};
+use leptos::context::Provider;
 use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
 use leptos::wasm_bindgen::JsCast;
@@ -70,11 +71,11 @@ pub fn Popover(
     let open = open.unwrap_or_else(|| RwSignal::new(false));
     let trigger_ref = NodeRef::<leptos::html::Div>::new();
     let content_ref = NodeRef::<leptos::html::Div>::new();
-    provide_context(PopoverContext {
+    let ctx = PopoverContext {
         open,
         trigger_ref,
         content_ref,
-    });
+    };
 
     // Focus management: auto-focus first focusable on open, restore on close.
     #[cfg(feature = "hydrate")]
@@ -86,6 +87,7 @@ pub fn Popover(
     }
 
     view! {
+        <Provider value=ctx>
         <div
             data-slot="popover"
             class="relative"
@@ -97,6 +99,7 @@ pub fn Popover(
             />
             {children()}
         </div>
+        </Provider>
     }
 }
 

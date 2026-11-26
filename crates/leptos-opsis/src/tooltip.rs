@@ -1,7 +1,7 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
 use leptos::wasm_bindgen::JsCast;
-use std::cell::Cell;
 
 #[cfg(feature = "hydrate")]
 use crate::hooks::use_escape_dismiss;
@@ -91,21 +91,7 @@ pub fn Tooltip(children: Children) -> impl IntoView {
         use_escape_dismiss(open_signal, move || open.set(false));
     }
 
-    // Provide on parent Owner so synchronous children find it.
-    provide_context(ctx);
-    // Evaluate children NOW while context is available.
-    let children_view = children();
-
-    // Wrap in a reactive closure → tachys creates a RenderEffect with its
-    // own child Owner, isolating provide_context from sibling Tooltips.
-    let children_cell: Cell<Option<AnyView>> = Cell::new(Some(children_view));
-    let _scope = Trigger::new();
-
-    move || {
-        _scope.track();
-        provide_context(ctx);
-        children_cell.take()
-    }
+    view! { <Provider value=ctx>{children()}</Provider> }
 }
 
 // -- TooltipTrigger -------------------------------------------------------

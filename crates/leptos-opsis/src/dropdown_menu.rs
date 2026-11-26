@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys;
@@ -121,7 +122,7 @@ pub fn DropdownMenu(
 ) -> impl IntoView {
     let open = RwSignal::new(false);
     let trigger_ref = NodeRef::<leptos::html::Div>::new();
-    provide_context(DropdownMenuContext { open, trigger_ref });
+    let ctx = DropdownMenuContext { open, trigger_ref };
 
     // Escape dismiss + focus restore via shared hooks
     #[cfg(feature = "hydrate")]
@@ -138,6 +139,7 @@ pub fn DropdownMenu(
     };
 
     view! {
+        <Provider value=ctx>
         <div
             data-slot="dropdown-menu"
             class=classes
@@ -149,6 +151,7 @@ pub fn DropdownMenu(
             />
             {children()}
         </div>
+        </Provider>
     }
 }
 
@@ -639,9 +642,8 @@ struct DropdownSubContext {
 #[component]
 pub fn DropdownMenuSub(children: Children) -> impl IntoView {
     let open = RwSignal::new(false);
-    provide_context(DropdownSubContext { open });
-
     view! {
+        <Provider value=DropdownSubContext { open }>
         <div
             data-slot="dropdown-menu-sub"
             data-state=move || if open.get() { "open" } else { "closed" }
@@ -650,6 +652,7 @@ pub fn DropdownMenuSub(children: Children) -> impl IntoView {
         >
             {children()}
         </div>
+        </Provider>
     }
 }
 
@@ -748,15 +751,15 @@ pub fn DropdownMenuRadioGroup(
     #[prop(optional, into)] on_value_change: Option<Callback<String>>,
     children: Children,
 ) -> impl IntoView {
-    provide_context(DropdownRadioGroupContext {
-        value,
-        on_change: on_value_change,
-    });
-
     view! {
-        <div data-slot="dropdown-menu-radio-group" role="group">
-            {children()}
-        </div>
+        <Provider value=DropdownRadioGroupContext {
+            value,
+            on_change: on_value_change,
+        }>
+            <div data-slot="dropdown-menu-radio-group" role="group">
+                {children()}
+            </div>
+        </Provider>
     }
 }
 

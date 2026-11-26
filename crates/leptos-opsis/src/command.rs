@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
 use leptos::wasm_bindgen::JsCast;
@@ -63,7 +64,7 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
         item_counter: RwSignal::new(0),
         id_prefix: StoredValue::new(id_prefix.clone()),
     };
-    provide_context(ctx);
+    let root_ref = NodeRef::<leptos::html::Div>::new();
 
     // Reset selection when search changes (filtered items may disappear)
     Effect::new(move |_| {
@@ -76,23 +77,17 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
     {
         use leptos::ev::keydown;
 
-        let instance_id = instance_id.clone();
-        let listbox_id = format!("{instance_id}-listbox");
-        let listbox_id_clone = listbox_id.clone();
-
         crate::hooks::use_window_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
             // Only handle events when focus is inside this Command instance
             let doc = document();
             let Some(active) = doc.active_element() else {
                 return;
             };
-            let inside = active
-                .closest(&format!(
-                    "[data-slot='command'][data-cmd-id='{instance_id}']"
-                ))
-                .ok()
-                .flatten();
-            if inside.is_none() {
+            let Some(root) = root_ref.try_get_untracked().flatten() else {
+                return;
+            };
+            let root_el: &web_sys::HtmlElement = &root;
+            if !root_el.contains(Some(&active)) {
                 return;
             }
 
@@ -101,10 +96,7 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
                 "ArrowDown" | "ArrowUp" | "Home" | "End" => {
                     e.prevent_default();
 
-                    let Some(list) = doc.get_element_by_id(&listbox_id_clone) else {
-                        return;
-                    };
-                    let Ok(items) = list.query_selector_all(COMMAND_ITEM_SELECTOR) else {
+                    let Ok(items) = root_el.query_selector_all(COMMAND_ITEM_SELECTOR) else {
                         return;
                     };
                     let len = items.length();
@@ -164,7 +156,8 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
                     let sel = selected_id.try_get_untracked().unwrap_or_default();
                     if !sel.is_empty() {
                         e.prevent_default();
-                        if let Some(el) = doc.get_element_by_id(&sel) {
+                        let selector = format!("[id='{}']", sel.replace('\'', ""));
+                        if let Ok(Some(el)) = root_el.query_selector(&selector) {
                             el.unchecked_ref::<web_sys::HtmlElement>().click();
                         }
                     }
@@ -177,9 +170,11 @@ pub fn Command(#[prop(optional, into)] class: String, children: Children) -> imp
     let classes = format!("{} {}", COMMAND_BASE, class);
 
     view! {
-        <div data-slot="command" data-cmd-id=instance_id.clone() class=classes>
-            {children()}
-        </div>
+        <Provider value=ctx>
+            <div data-slot="command" node_ref=root_ref data-cmd-id=instance_id.clone() class=classes>
+                {children()}
+            </div>
+        </Provider>
     }
 }
 

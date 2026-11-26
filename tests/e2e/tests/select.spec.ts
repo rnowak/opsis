@@ -151,4 +151,37 @@ test.describe("Select", () => {
       page.locator("[data-slot='select-content']")
     ).toHaveAttribute("data-state", "open");
   });
+
+  test("trigger opens with ArrowDown and exposes aria-controls", async ({ page }) => {
+    const trigger = testId(page, "select-trigger");
+    const id = await trigger.getAttribute("aria-controls");
+    expect(id).toBeTruthy();
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`#${id}`)).toBeVisible();
+  });
+});
+
+test.describe("Select (dynamic)", () => {
+  test.beforeEach(async ({ page }) => {
+    await gotoReady(page, "/test/select-dynamic");
+  });
+
+  test("removed options unregister and keep the selected value", async ({ page }) => {
+    const trigger = testId(page, "dyn-trigger");
+    await expect(trigger).toContainText("Alpha");
+    await testId(page, "dyn-remove").click();
+    await expect(trigger).not.toContainText("Alpha");
+    await expect(testId(page, "dyn-value")).toHaveText("a");
+  });
+
+  test("disabled is reactive and closes an open select", async ({ page }) => {
+    const trigger = testId(page, "dyn-trigger");
+    await trigger.click();
+    await expect(page.locator("[data-slot='select-content']")).toBeVisible();
+    await page.evaluate(() => (document.querySelector("[data-testid=dyn-disable]") as HTMLElement).click());
+    await expect(trigger).toBeDisabled();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
 });

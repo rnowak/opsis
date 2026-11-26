@@ -1,3 +1,4 @@
+use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys;
@@ -12,9 +13,10 @@ pub struct SelectContext {
     pub open: RwSignal<bool>,
     pub value: RwSignal<String>,
     pub trigger_ref: NodeRef<leptos::html::Button>,
-    pub disabled: bool,
-    /// (value, display_text) pairs registered by SelectItem components.
-    items: RwSignal<Vec<(String, String)>>,
+    pub disabled: Signal<bool>,
+    /// (instance token, value, display_text) registered by SelectItem components.
+    items: RwSignal<Vec<(u64, String, String)>>,
+    list_id: StoredValue<String>,
 }
 
 // ── Size enum ────────────────────────────────────────────────────────────
@@ -103,14 +105,15 @@ pub fn Select(
     #[prop(optional, into)]
     name: String,
     /// Disables the trigger button.
-    #[prop(optional)]
-    disabled: bool,
+    #[prop(optional, into)]
+    disabled: Signal<bool>,
     #[prop(optional, into)] class: String,
     children: Children,
 ) -> impl IntoView {
     let open = RwSignal::new(false);
     let trigger_ref = NodeRef::<leptos::html::Button>::new();
-    let items: RwSignal<Vec<(String, String)>> = RwSignal::new(Vec::new());
+    let items: RwSignal<Vec<(u64, String, String)>> = RwSignal::new(Vec::new());
+    let list_id = StoredValue::new(crate::hooks::use_id("select", None));
 
     let ctx = SelectContext {
         open,
@@ -118,7 +121,14 @@ pub fn Select(
         trigger_ref,
         disabled,
         items,
+        list_id,
     };
+
+    Effect::new(move |_| {
+        if disabled.get() {
+            open.set(false);
+        }
+    });
 
     #[cfg(feature = "hydrate")]
     crate::hooks::use_escape_dismiss(Signal::derive(move || open.get()), move || {
@@ -131,44 +141,12 @@ pub fn Select(
     let classes = format!("relative {class}");
     let has_name = !name.is_empty();
 
-    // Provide context on the parent Owner so that synchronous children
-    // (SelectTrigger, SelectContent, SelectValue) can find it during the
-    // initial component tree construction.
-    provide_context(ctx);
-
-    // Evaluate children NOW while the correct context is on the parent Owner.
-    // SelectTrigger/SelectContent/SelectValue call expect_context during this
-    // call and capture the right ctx.
-    let children_view = children();
-
-    // Wrap the rendered tree in a reactive closure. Tachys wraps this in a
-    // RenderEffect, which creates a **child Owner**. provide_context inside
-    // the closure stores on that child Owner — isolated from sibling Selects.
-    // Nested reactive closures (e.g. {move || items.map(SelectItem)}) run
-    // inside this RenderEffect's scope and find the context via the Owner
-    // parent chain.
-    let children_cell: Cell<Option<AnyView>> = Cell::new(Some(children_view));
-    let name_inner = name;
-
-    // Never-notified trigger forces tachys to create a RenderEffect (giving
-    // us our own child Owner for context isolation) but the closure only
-    // runs once — no re-render on open/close.
-    let _scope = Trigger::new();
-
-    move || {
-        _scope.track();
-        provide_context(ctx);
-
-        let cv = children_cell.take();
-        view! {
-            <div
-                data-slot="select"
-                class=classes.clone()
-            >
+    view! {
+        <Provider value=ctx>
+            <div data-slot="select" class=classes>
                 {has_name.then(|| {
-                    let n = name_inner.clone();
                     view! {
-                        <input type="hidden" name=n value=move || value.get() />
+                        <input type="hidden" name=name.clone() value=move || value.get() />
                     }
                 })}
                 // Invisible backdrop — catches outside clicks when open
@@ -176,9 +154,9 @@ pub fn Select(
                     class=move || if open.get() { "fixed inset-0 z-40" } else { "hidden" }
                     on:mousedown=move |_| open.set(false)
                 />
-                {cv}
+                {children()}
             </div>
-        }
+        </Provider>
     }
 }
 
@@ -210,13 +188,23 @@ pub fn SelectTrigger(
             }
             node_ref=ctx.trigger_ref
             class=classes
-            disabled=ctx.disabled
+            disabled=move || ctx.disabled.get()
+            aria-controls=ctx.list_id.get_value()
             aria-expanded=move || ctx.open.get().to_string()
             aria-haspopup="listbox"
             aria-invalid=aria_invalid.then_some("true")
             on:click=move |_| {
-                if !ctx.disabled {
+                if !ctx.disabled.get_untracked() {
                     ctx.open.update(|v| *v = !*v);
+                }
+            }
+            on:keydown=move |e: leptos::ev::KeyboardEvent| {
+                if ctx.disabled.get_untracked() {
+                    return;
+                }
+                if matches!(e.key().as_str(), "ArrowDown" | "ArrowUp") {
+                    e.prevent_default();
+                    ctx.open.set(true);
                 }
             }
         >
@@ -242,8 +230,8 @@ pub fn SelectValue(#[prop(optional, into)] placeholder: String) -> impl IntoView
         ctx.items.with(|entries| {
             entries
                 .iter()
-                .find(|(val, _)| *val == v)
-                .map(|(_, text)| text.clone())
+                .find(|(_, val, _)| *val == v)
+                .map(|(_, _, text)| text.clone())
         })
     };
 
@@ -345,6 +333,7 @@ pub fn SelectContent(#[prop(optional, into)] class: String, children: Children) 
             class=move || if open.get() { base_classes.clone() } else { "hidden".to_string() }
             style=style
             role="listbox"
+            id=ctx.list_id.get_value()
             tabindex="-1"
             on:keydown=move |e: leptos::ev::KeyboardEvent| {
                 let key = e.key();
@@ -491,7 +480,7 @@ pub fn SelectItem(
     /// Defaults to `value` if omitted.
     #[prop(optional, into)]
     text_value: String,
-    #[prop(optional)] disabled: bool,
+    #[prop(optional, into)] disabled: Signal<bool>,
     #[prop(optional, into)] class: String,
     children: Children,
 ) -> impl IntoView {
@@ -505,10 +494,15 @@ pub fn SelectItem(
     // Register (value, display_text) for SelectValue lookup.
     let reg_value = value.clone();
     let reg_display = display.clone();
-    ctx.items.update(|entries| {
-        if !entries.iter().any(|(v, _)| *v == reg_value) {
-            entries.push((reg_value, reg_display));
-        }
+    let token = next_item_token();
+    ctx.items
+        .update(|entries| entries.push((token, reg_value, reg_display)));
+    // Remove only this instance's entry so a replacement item with the same
+    // value stays registered.
+    on_cleanup(move || {
+        let _ = ctx
+            .items
+            .try_update(|entries| entries.retain(|(t, _, _)| *t != token));
     });
 
     let classes = format!("{SELECT_ITEM_BASE} {class}");
@@ -522,14 +516,15 @@ pub fn SelectItem(
     view! {
         <div
             data-slot="select-item"
-            data-disabled=disabled.then_some("")
+            data-disabled=move || disabled.get().then_some("")
+            aria-disabled=move || disabled.get().then_some("true")
             data-selected=move || ctx.value.with(|v| *v == v_selected).then_some("")
             class=classes
             role="option"
             tabindex="-1"
             aria-selected=move || ctx.value.with(|v| *v == v_aria).to_string()
             on:pointerenter=move |ev: web_sys::PointerEvent| {
-                if !disabled
+                if !disabled.get_untracked()
                     && let Some(el) = ev.current_target() {
                         let _ = el.unchecked_ref::<web_sys::HtmlElement>().focus();
                     }
@@ -542,7 +537,7 @@ pub fn SelectItem(
             on:click={
                 let v = v_click;
                 move |_| {
-                    if !disabled {
+                    if !disabled.get_untracked() {
                         ctx.value.set(v.clone());
                         ctx.open.set(false);
                         #[cfg(feature = "hydrate")]
@@ -578,4 +573,15 @@ pub fn SelectSeparator(#[prop(optional, into)] class: String) -> impl IntoView {
     view! {
         <div data-slot="select-separator" role="separator" class=classes />
     }
+}
+
+fn next_item_token() -> u64 {
+    thread_local! {
+        static NEXT: Cell<u64> = const { Cell::new(0) };
+    }
+    NEXT.with(|n| {
+        let v = n.get();
+        n.set(v + 1);
+        v
+    })
 }

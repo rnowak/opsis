@@ -33,6 +33,42 @@ pub fn SelectTest() -> impl IntoView {
                     if v.is_empty() { "No selection".to_string() } else { format!("Selected: {v}") }
                 }}
             </p>
+
+        </div>
+    }
+}
+
+#[component]
+pub fn SelectDynamicTest() -> impl IntoView {
+    let dyn_value = RwSignal::new("a".to_string());
+    let dyn_disabled = RwSignal::new(false);
+    let dyn_items = RwSignal::new(vec![
+        ("a".to_string(), "Alpha".to_string()),
+        ("b".to_string(), "Beta".to_string()),
+    ]);
+
+    view! {
+        <div class="p-8 space-y-4" data-testid="select-dynamic-page">
+            <Select value=dyn_value disabled=dyn_disabled>
+                <SelectTrigger class="w-60" attr:data-testid="dyn-trigger">
+                    <SelectValue placeholder="Dynamic" />
+                </SelectTrigger>
+                <SelectContent>
+                    <For
+                        each=move || dyn_items.get()
+                        key=|(k, _)| k.clone()
+                        children=move |(k, label)| {
+                            view! { <SelectItem value=k text_value=label.clone()>{label}</SelectItem> }
+                        }
+                    />
+                </SelectContent>
+            </Select>
+            <button data-testid="dyn-remove" on:click=move |_| dyn_items.set(vec![])>"Remove"</button>
+            <button
+                data-testid="dyn-disable"
+                on:click=move |_| dyn_disabled.update(|d| *d = !*d)
+            >"Toggle disabled"</button>
+            <p data-testid="dyn-value">{move || dyn_value.get()}</p>
         </div>
     }
 }
