@@ -625,7 +625,7 @@ pub fn ThemeProvider(
     let base_color = RwSignal::new(initial.base_color);
     let accent_color = RwSignal::new(initial.accent_color);
     let ui_style = RwSignal::new(initial.style);
-    let zoom_prevention = RwSignal::new(true);
+    let zoom_prevention = RwSignal::new(false);
 
     // Build the full lists: built-in + custom
     let all_base: Vec<BaseColor> = BaseColor::BUILTIN
@@ -677,7 +677,7 @@ pub fn ThemeProvider(
                     theme.set(Theme::from_str(&stored));
                 }
                 if let Ok(Some(stored)) = storage.get_item(ZOOM_PREVENTION_KEY) {
-                    zoom_prevention.set(stored != "false");
+                    zoom_prevention.set(stored == "true");
                 }
             }
             // Untracked: the hook may read signals, but restoration runs once.

@@ -323,9 +323,11 @@ pub fn CommandSeparator(#[prop(optional, into)] class: String) -> impl IntoView 
 /// the item is visible; otherwise it's hidden.
 ///
 /// Use `value` for matching against the search (case-insensitive substring match).
+/// Without a `value`, the item's rendered text is matched instead.
 #[component]
 pub fn CommandItem(
-    /// Value used for search filtering. If empty, always shown.
+    /// Value used for search filtering. If empty, the item's text content is
+    /// searched instead (client-side, at filter time).
     #[prop(optional, into)]
     value: String,
     #[prop(optional, into)] class: String,
@@ -337,13 +339,25 @@ pub fn CommandItem(
     let classes = format!("{} {}", COMMAND_ITEM_BASE, class);
     let item_id = ctx.next_item_id();
     let item_id_clone = item_id.clone();
+    let item_ref = NodeRef::<leptos::html::Div>::new();
 
     let visible = Memo::new(move |_| {
         let q = ctx.search.get().to_lowercase();
         if q.is_empty() {
             return true;
         }
-        val.contains(&q)
+        if !val.is_empty() {
+            return val.contains(&q);
+        }
+        #[cfg(feature = "hydrate")]
+        if let Some(el) = item_ref.get_untracked() {
+            return el
+                .text_content()
+                .unwrap_or_default()
+                .to_lowercase()
+                .contains(&q);
+        }
+        true
     });
 
     // Track visibility in the shared counter.
@@ -384,6 +398,7 @@ pub fn CommandItem(
     view! {
         <div
             data-slot="command-item"
+            node_ref=item_ref
             id=item_id_clone
             data-value=value
             data-selected=move || if is_selected.get() { "true" } else { "false" }

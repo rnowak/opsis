@@ -274,14 +274,16 @@ pub fn LoadingBar(
 /// Prevents browser zoom via keyboard shortcuts and gestures.
 ///
 /// Blocks Ctrl/Cmd + scroll, Ctrl/Cmd + /-/0, and pinch gestures. Reads
-/// `localStorage` key `ui-zoom-prevention` (default: enabled). The runtime
+/// `localStorage` key `ui-zoom-prevention` (default: **disabled**; only an
+/// explicit `"true"` enables it, and blocked storage keeps zoom working). The runtime
 /// flag `window.__opsisZoomPrevention` can be toggled programmatically.
 ///
 /// Place in `<head>`.
 #[component]
 pub fn ZoomPreventionScript() -> impl IntoView {
     let js = r#"(function () {
-    var enabled = localStorage.getItem('ui-zoom-prevention') !== 'false';
+    var enabled = false;
+    try { enabled = localStorage.getItem('ui-zoom-prevention') === 'true'; } catch (e) {}
     window.__opsisZoomPrevention = enabled;
 
     document.addEventListener('keydown', function (e) {

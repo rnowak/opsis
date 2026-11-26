@@ -29,7 +29,7 @@ Switch, Table, Tabs, Toast, Toggle, Tooltip
 
 ```toml
 [dependencies]
-leptos-opsis = { path = "../opsis" }  # or from git
+leptos-opsis = { path = "../opsis/crates/leptos-opsis" }  # or git = "...", package = "leptos-opsis"
 
 # In your frontend crate:
 [features]
@@ -52,15 +52,15 @@ Add opsis as an npm dependency for its pre-compiled CSS:
 }
 ```
 
-npm's `prepare` script automatically builds `dist/opsis.css` on install. Import it in your Tailwind entry file:
+npm's `prepare` script automatically builds `crates/leptos-opsis/dist/opsis.css` on install. Import it in your Tailwind entry file:
 
 ```css
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "@leptos-opsis/styles/tailwind.css";
 
 /* Pre-compiled opsis styles — already layered, do NOT wrap in layer() */
-@import "@leptos-opsis/styles/dist/opsis.css";
+@import "@leptos-opsis/styles/opsis.css";
 
 /* Only scan your own app's source files */
 @source "../app/src/**/*.rs";

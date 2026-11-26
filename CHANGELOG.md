@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `CustomUiStyleDef` has a new `extends` field: build it with
   `CustomUiStyleDef::new(…)` (struct literals no longer compile).
+- **Migration:** zoom prevention is now opt-in: `ZoomPreventionScript` and
+  `ThemeProvider` default to *off* (only a stored `"true"` enables it) and
+  tolerate blocked `localStorage`.
+- `ModeToggle` is now a Light / Dark / System menu (built from `Button`,
+  `DropdownMenu` and the icon registry) instead of a two-state toggle;
+  `CommandItem` without a `value` matches on its text content.
 - **Migration:** `Button` now renders `type="button"` by default so it never
   submits a surrounding `<form>`. Use `button_type=ButtonType::Submit` for
   submit buttons.
@@ -46,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- README: correct Cargo path (the repo root is a virtual workspace) and CSS
+  import specifiers (`@leptos-opsis/styles/opsis.css`, `.../tailwind.css`).
 - Window/element listeners (Command, RadioGroup, Dialog, DropdownMenu, Sidebar
   shortcut, Tooltip, click-outside, NavigationGuard) were never detached;
   `drop(WindowListenerHandle)` does not remove them. They are now removed on
