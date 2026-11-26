@@ -64,3 +64,52 @@ pub fn adopt_rendered_id(
         _ => current,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::use_id;
+
+    #[test]
+    fn explicit_id_wins_unless_empty() {
+        assert_eq!(use_id("tooltip", Some("pinned")), "pinned");
+        assert!(use_id("tooltip", Some("")).starts_with("tooltip-"));
+    }
+
+    #[test]
+    fn generated_ids_are_distinct() {
+        let a = use_id("tooltip", None);
+        let b = use_id("tooltip", None);
+        assert_ne!(a, b);
+    }
+
+    #[cfg(feature = "ssr")]
+    #[test]
+    fn server_ids_use_server_prefix() {
+        assert!(use_id("tooltip", None).starts_with("tooltip-s"));
+    }
+
+    #[cfg(not(feature = "ssr"))]
+    #[test]
+    fn client_ids_use_client_prefix() {
+        assert!(use_id("tooltip", None).starts_with("tooltip-c"));
+    }
+
+    /// Resources and Suspense/Transition boundaries number themselves from the
+    /// shared hydration counter; drawing from it shifts their IDs between
+    /// server render and hydration.
+    #[cfg(feature = "ssr")]
+    #[test]
+    fn does_not_consume_the_shared_hydration_counter() {
+        use hydration_context::{SerializedDataId, SharedContext, SsrSharedContext};
+        use leptos::reactive::owner::Owner;
+        use std::sync::Arc;
+
+        let sc = Arc::new(SsrSharedContext::new());
+        let owner = Owner::new_root(Some(sc.clone()));
+        owner.with(|| {
+            use_id("tooltip", None);
+            use_id("cmd", None);
+        });
+        assert_eq!(sc.next_id(), SerializedDataId::new(0));
+    }
+}

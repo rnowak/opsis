@@ -16,6 +16,9 @@ web-sys = { version = "0.3", features = ["Window", "Storage", "Document", "Eleme
 wasm-bindgen = { version = "0.2", optional = true }
 leptos-opsis-macros = { version = "0.1.0", path = "../leptos-opsis-macros", optional = true }
 
+[dev-dependencies]
+hydration_context = "0.3"
+
 [features]
 default = []
 hydrate = ["leptos/hydrate", "dep:web-sys", "dep:wasm-bindgen"]

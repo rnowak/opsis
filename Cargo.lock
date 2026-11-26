@@ -937,6 +937,7 @@ name = "leptos-opsis"
 version = "0.1.0"
 dependencies = [
  "cfg-if",
+ "hydration_context",
  "leptos",
  "leptos-opsis-macros",
  "leptos_axum",
