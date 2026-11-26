@@ -55,15 +55,20 @@ struct SheetContext {
     on_open_change: Option<Callback<bool>>,
     title_id: StoredValue<String>,
     description_id: StoredValue<String>,
+    has_description: RwSignal<bool>,
 }
 
 impl SheetContext {
-    fn request_close(&self) {
+    fn request_open_change(&self, next: bool) {
         if let Some(cb) = self.on_open_change {
-            cb.run(false);
+            cb.run(next);
         } else {
-            self.open.set(false);
+            self.open.set(next);
         }
+    }
+
+    fn request_close(&self) {
+        self.request_open_change(false);
     }
 }
 
@@ -135,6 +140,7 @@ pub fn Sheet(
         on_open_change,
         title_id: StoredValue::new(format!("{id}-title")),
         description_id: StoredValue::new(format!("{id}-desc")),
+        has_description: RwSignal::new(false),
     };
 
     // Lock body scroll while sheet is open.
@@ -159,16 +165,31 @@ pub fn Sheet(
 #[component]
 pub fn SheetTrigger(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
     let ctx = expect_context::<SheetContext>();
+    let wrapper_ref = NodeRef::<leptos::html::Span>::new();
+
+    // Put the popup relationship on the actual interactive child, not on
+    // the generic display:contents wrapper.
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        let expanded = ctx.open.get();
+        if let Some(wrapper) = wrapper_ref.get()
+            && let Some(child) = wrapper.first_element_child()
+        {
+            let _ = child.set_attribute("aria-haspopup", "dialog");
+            let _ = child.set_attribute("aria-expanded", if expanded { "true" } else { "false" });
+        }
+    });
 
     view! {
-        <div
+        <span
             data-slot="sheet-trigger"
             class=class
             style="display:contents"
-            on:click=move |_| ctx.open.set(true)
+            node_ref=wrapper_ref
+            on:click=move |_| ctx.request_open_change(true)
         >
             {children()}
-        </div>
+        </span>
     }
 }
 
@@ -194,7 +215,6 @@ pub fn SheetContent(
     let side_str = side.as_str();
 
     let title_id = ctx.title_id.get_value();
-    let description_id = ctx.description_id.get_value();
 
     // Store previously focused element to restore on close.
     #[cfg(feature = "hydrate")]
@@ -224,7 +244,7 @@ pub fn SheetContent(
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby=title_id.clone()
-                aria-describedby=description_id.clone()
+                aria-describedby=move || ctx.has_description.get().then(|| ctx.description_id.get_value())
                 on:keydown=move |e: leptos::ev::KeyboardEvent| {
                     #[cfg(feature = "hydrate")]
                     { handle_focus_trap(&e); }
@@ -308,6 +328,10 @@ pub fn SheetDescription(
 ) -> impl IntoView {
     let ctx = expect_context::<SheetContext>();
     let classes = format!("{} {}", DESCRIPTION_BASE, class);
+    ctx.has_description.set(true);
+    on_cleanup(move || {
+        let _ = ctx.has_description.try_set(false);
+    });
     view! {
         <p data-slot="sheet-description" id=ctx.description_id.get_value() class=classes>
             {children()}
@@ -319,20 +343,20 @@ pub fn SheetDescription(
 // SheetClose
 // ---------------------------------------------------------------------------
 
-/// A wrapper that closes the sheet when its child is clicked.
+/// A wrapper that closes the sheet when its child is clicked. Wrap an
+/// interactive control such as `Button`; the wrapper itself is not a button.
 #[component]
 pub fn SheetClose(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
     let ctx = expect_context::<SheetContext>();
 
     view! {
-        <button
-            type="button"
+        <span
             data-slot="sheet-close"
             class=class
             style="display:contents"
-            on:click=move |_| ctx.open.set(false)
+            on:click=move |_| ctx.request_close()
         >
             {children()}
-        </button>
+        </span>
     }
 }

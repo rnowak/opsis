@@ -202,4 +202,33 @@ test.describe("Dialog", () => {
     });
     expect(insideDialog).toBe(true);
   });
+
+  test("all close paths go through on_open_change and respect a veto", async ({ page }) => {
+    const content = page.locator("[data-slot='dialog-content']");
+    await testId(page, "veto-trigger").click();
+    await expect(content).toBeVisible();
+    await expect(testId(page, "veto-requests")).toHaveText("open;");
+
+    await testId(page, "veto-cancel").click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Close" }).first().click();
+    await expect(testId(page, "veto-requests")).toHaveText("open;close;close;close;");
+    await expect(content).toBeVisible();
+  });
+
+  test("trigger/close wrappers add no nested buttons and trigger exposes popup state", async ({ page }) => {
+    const trigger = testId(page, "veto-trigger");
+    await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const nested = await page.locator("button button").count();
+    expect(nested).toBe(0);
+  });
+
+  test("aria-describedby is only set when a description exists", async ({ page }) => {
+    await testId(page, "veto-trigger").click();
+    const content = page.locator("[data-slot='dialog-content']");
+    await expect(content).not.toHaveAttribute("aria-describedby", /.+/);
+  });
 });

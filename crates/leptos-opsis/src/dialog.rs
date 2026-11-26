@@ -20,17 +20,22 @@ struct DialogContext {
     on_open_change: Option<Callback<bool>>,
     title_id: StoredValue<String>,
     description_id: StoredValue<String>,
+    has_description: RwSignal<bool>,
 }
 
 impl DialogContext {
     /// Request the dialog to close. If `on_open_change` is set, the consumer
     /// decides whether to actually update `open`. Otherwise, close directly.
-    fn request_close(&self) {
+    fn request_open_change(&self, next: bool) {
         if let Some(cb) = self.on_open_change {
-            cb.run(false);
+            cb.run(next);
         } else {
-            self.open.set(false);
+            self.open.set(next);
         }
+    }
+
+    fn request_close(&self) {
+        self.request_open_change(false);
     }
 }
 
@@ -115,6 +120,7 @@ pub fn Dialog(
         on_open_change,
         title_id: StoredValue::new(format!("{id}-title")),
         description_id: StoredValue::new(format!("{id}-desc")),
+        has_description: RwSignal::new(false),
     };
 
     view! {
@@ -134,16 +140,31 @@ pub fn Dialog(
 #[component]
 pub fn DialogTrigger(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
     let ctx = expect_context::<DialogContext>();
+    let wrapper_ref = NodeRef::<leptos::html::Span>::new();
+
+    // Put the popup relationship on the actual interactive child, not on
+    // the generic display:contents wrapper.
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        let expanded = ctx.open.get();
+        if let Some(wrapper) = wrapper_ref.get()
+            && let Some(child) = wrapper.first_element_child()
+        {
+            let _ = child.set_attribute("aria-haspopup", "dialog");
+            let _ = child.set_attribute("aria-expanded", if expanded { "true" } else { "false" });
+        }
+    });
 
     view! {
-        <div
+        <span
             data-slot="dialog-trigger"
             class=class
             style="display:contents"
-            on:click=move |_| ctx.open.set(true)
+            node_ref=wrapper_ref
+            on:click=move |_| ctx.request_open_change(true)
         >
             {children()}
-        </div>
+        </span>
     }
 }
 
@@ -176,7 +197,6 @@ pub fn DialogContent(
     );
 
     let title_id = ctx.title_id.get_value();
-    let description_id = ctx.description_id.get_value();
 
     // Store the element that was focused before the dialog opened so we can
     // restore focus on close.
@@ -254,7 +274,7 @@ pub fn DialogContent(
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby=title_id.clone()
-                    aria-describedby=description_id.clone()
+                    aria-describedby=move || ctx.has_description.get().then(|| ctx.description_id.get_value())
                     on:keydown=move |e: leptos::ev::KeyboardEvent| {
                         #[cfg(feature = "hydrate")]
                         { handle_focus_trap(&e); }
@@ -354,6 +374,10 @@ pub fn DialogDescription(
 ) -> impl IntoView {
     let ctx = expect_context::<DialogContext>();
     let classes = format!("{} {}", DESCRIPTION_BASE, class);
+    ctx.has_description.set(true);
+    on_cleanup(move || {
+        let _ = ctx.has_description.try_set(false);
+    });
     view! {
         <p data-slot="dialog-description" id=ctx.description_id.get_value() class=classes>
             {children()}
@@ -368,22 +392,21 @@ pub fn DialogDescription(
 /// A wrapper that closes the dialog when its child is clicked.
 /// Use for custom close buttons within the dialog content.
 ///
-/// Renders as a `<button type="button">` with `display:contents` so it
-/// doesn't affect layout but reliably captures click events and prevents
-/// accidental form submission when placed inside a `<form>`.
+/// Renders a `display:contents` wrapper that handles clicks bubbling from its
+/// child; wrap an interactive control such as `Button` (a nested `<button>`
+/// would be invalid HTML).
 #[component]
 pub fn DialogClose(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
     let ctx = expect_context::<DialogContext>();
 
     view! {
-        <button
-            type="button"
+        <span
             data-slot="dialog-close"
             class=class
             style="display:contents"
-            on:click=move |_| ctx.open.set(false)
+            on:click=move |_| ctx.request_close()
         >
             {children()}
-        </button>
+        </span>
     }
 }

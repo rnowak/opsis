@@ -40,6 +40,14 @@ test.describe("Tabs", () => {
       await expect(panel).toContainText("Content for tab one");
     });
 
+    test("inactive tabs still have a hidden panel that aria-controls resolves to", async ({ page }) => {
+      const id = await testId(page, "tabs-trigger-2").getAttribute("aria-controls");
+      const panel = page.locator(`#${id}`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toBeHidden();
+      await expect(panel).toBeEmpty();
+    });
+
     test("panel has aria-labelledby pointing to tab", async ({ page }) => {
       const content1 = testId(page, "tabs-content-1");
       const labelledby = await content1.getAttribute("aria-labelledby");

@@ -7,6 +7,8 @@ use leptos_opsis::input::Input;
 pub fn DialogTest() -> impl IntoView {
     let open = RwSignal::new(false);
     let action_clicked = RwSignal::new(false);
+    let veto_open = RwSignal::new(false);
+    let veto_requests = RwSignal::new(String::new());
 
     view! {
         <div class="p-8 space-y-4" data-testid="dialog-page">
@@ -57,6 +59,31 @@ pub fn DialogTest() -> impl IntoView {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <Dialog
+                open=veto_open
+                on_open_change=Callback::new(move |v| {
+                    veto_requests.update(|r| r.push_str(if v { "open;" } else { "close;" }));
+                    if v {
+                        veto_open.set(true);
+                    }
+                })
+            >
+                <DialogTrigger>
+                    <Button attr:data-testid="veto-trigger">"Open veto"</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>"Veto dialog"</DialogTitle>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose>
+                            <Button attr:data-testid="veto-cancel">"Cancel"</Button>
+                        </DialogClose>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <p data-testid="veto-requests">{move || veto_requests.get()}</p>
         </div>
     }
 }

@@ -301,18 +301,20 @@ pub fn TabsContent(
     let classes = format!("{TABS_CONTENT_BASE} {class}");
 
     view! {
-        <Show when=move || is_active.get()>
-            <div
-                data-slot="tabs-content"
-                role="tabpanel"
-                id=format!("{}-panel-{value}", ctx.uid.get_value())
-                aria-labelledby=format!("{}-tab-{value}", ctx.uid.get_value())
-                tabindex="0"
-                class=classes.clone()
-            >
-                {children()}
-            </div>
-        </Show>
+        // The panel shell stays in the DOM so `aria-controls` always resolves;
+        // only its children are mounted while active.
+        <div
+            data-slot="tabs-content"
+            role="tabpanel"
+            id=format!("{}-panel-{value}", ctx.uid.get_value())
+            aria-labelledby=format!("{}-tab-{value}", ctx.uid.get_value())
+            tabindex=move || is_active.get().then_some("0")
+            hidden=move || !is_active.get()
+            data-state=move || if is_active.get() { "active" } else { "inactive" }
+            class=classes
+        >
+            <Show when=move || is_active.get()>{children()}</Show>
+        </div>
     }
 }
 

@@ -8,6 +8,7 @@ use crate::hooks::use_persisted::use_persisted_bool;
 #[derive(Clone, Copy)]
 struct CollapsibleContext {
     open: RwSignal<bool>,
+    content_id: StoredValue<String>,
 }
 
 // -- Collapsible (root) ---------------------------------------------------
@@ -29,10 +30,11 @@ struct CollapsibleContext {
 ///     </CollapsibleContent>
 /// </Collapsible>
 /// ```
-/// When `storage_key` is set, the component SSR-renders as **closed** to
-/// prevent flash. The client reads localStorage synchronously during
-/// hydration and corrects the state before the first paint. Transitions
-/// are suppressed on `CollapsibleContent` until after that first frame.
+/// When `storage_key` is set, the server and the first client render both use
+/// `default_open`, so hydration never mismatches. The stored value is applied
+/// right after hydration (`CollapsibleRestoreScript` can pre-correct the DOM
+/// before first paint). Transitions are suppressed on `CollapsibleContent`
+/// until after that first frame.
 #[component]
 pub fn Collapsible(
     #[prop(optional)] default_open: bool,
@@ -55,14 +57,18 @@ pub fn Collapsible(
     children: Children,
 ) -> impl IntoView {
     let open = match storage_key {
-        // Persisted: SSR renders closed; client reads localStorage immediately.
+        // Persisted: server and first client render both use `default_open`;
+        // the stored value is applied right after hydration.
         Some(key) => use_persisted_bool(key, default_open),
         None => RwSignal::new(default_open),
     };
     let persist_key = storage_key.unwrap_or_default();
     let state = move || if open.get() { "open" } else { "closed" };
 
-    let ctx = CollapsibleContext { open };
+    let ctx = CollapsibleContext {
+        open,
+        content_id: StoredValue::new(crate::hooks::use_id("collapsible", None)),
+    };
 
     if as_li {
         view! {
@@ -125,10 +131,18 @@ pub fn CollapsibleTrigger(
             data-slot="collapsible-trigger"
             role=role
             tabindex=tabindex
+            aria-expanded=move || as_button.then(|| ctx.open.get().to_string())
+            aria-controls=move || as_button.then(|| ctx.content_id.get_value())
             class=class
             on:click=move |_| ctx.open.update(|v| *v = !*v)
             on:keydown=move |e: leptos::ev::KeyboardEvent| {
-                if e.key() == "Enter" || e.key() == " " {
+                // Only handle keys pressed on the wrapper itself; an interactive
+                // child already turns Enter/Space into a click.
+                if !as_button {
+                    return;
+                }
+                let on_self = e.target() == e.current_target();
+                if on_self && (e.key() == "Enter" || e.key() == " ") {
                     e.prevent_default();
                     ctx.open.update(|v| *v = !*v);
                 }
@@ -170,6 +184,8 @@ pub fn CollapsibleContent(
     view! {
         <div
             data-slot="collapsible-content"
+            id=ctx.content_id.get_value()
+            inert=move || (!ctx.open.get()).then_some("")
             data-state=move || if ctx.open.get() { "open" } else { "closed" }
             class=move || {
                 let open_class = if ctx.open.get() { "grid-rows-[1fr]" } else { "grid-rows-[0fr]" };

@@ -75,4 +75,18 @@ test.describe("Collapsible", () => {
       page.locator("[data-slot='collapsible']")
     ).toHaveAttribute("data-state", "closed");
   });
+
+  test("trigger exposes expanded/controls and closed content is inert", async ({ page }) => {
+    const trigger = testId(page, "collapsible-trigger");
+    const content = page.locator("[data-slot='collapsible-content']");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    const id = await trigger.getAttribute("aria-controls");
+    expect(id).toBeTruthy();
+    await expect(page.locator(`#${id}`)).toHaveCount(1);
+    await expect(content).toHaveAttribute("inert", "");
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(content).not.toHaveAttribute("inert", "");
+  });
 });
