@@ -12,6 +12,7 @@
   "files": [
     "crates/leptos-opsis/dist/",
     "crates/leptos-opsis/style/",
+    "crates/leptos-opsis/src/**/*.rs",
     "LICENSE"
   ],
   "scripts": {

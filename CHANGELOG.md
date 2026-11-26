@@ -41,6 +41,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   submits a surrounding `<form>`. Use `button_type=ButtonType::Submit` for
   submit buttons.
 
+- **Migration:** `DialogTrigger`/`DialogClose` (and Sheet equivalents) render
+  `display: contents` spans, not buttons; wrap a real `Button` as the child.
+  `on_open_change` now also receives `true` on open and every close path
+  (Cancel, X, overlay, Escape) goes through it, so a veto applies everywhere.
+- **Migration:** `Select`/`SelectItem` `disabled` is reactive (`Signal<bool>`);
+  inactive `TabsContent` panels render as hidden shells; a persisted `Collapsible`
+  renders its default first and restores the stored value after hydration.
+- **Migration:** generated ARIA IDs come from `hooks::use_id` (`-o{n}` on the
+  server/hydration, `-c{n}` client-side) and Tabs IDs are
+  `{uid}-tab-{value}`/`{uid}-panel-{value}`; do not rely on the old formats.
+  Compound components scope context with `leptos::context::Provider`.
+- **Migration:** `use_navigate`, redirects and Back/Forward are not intercepted by
+  `NavigationGuard`; Escape closes the topmost opened overlay, and the dropdown
+  handles keys only while focus is inside it.
+- **Packaging:** the npm package ships `crates/leptos-opsis/src/**/*.rs` so source-CSS
+  consumers (`@import "@leptos-opsis/styles/style/opsis.css"`, Tailwind users)
+  can scan utility tokens; non-Tailwind users keep `opsis.css`.
+
 - Upstream pinned to `shadcn@4.23.1` (vendored styles, themes, `tailwind.css` and
   `defaults.css` regenerated).
 - Base styles now come from shadcn's `bases/base` registry instead of the legacy
@@ -52,6 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dropdown keyboard navigation: radio items, per-level items, submenu
+  ArrowRight/ArrowLeft, Tab close; outside inputs keep their keys.
+- Select registry cleanup, keyboard open and ARIA; Collapsible/Tabs/Dialog
+  relationships (`aria-expanded`/`aria-controls`/`inert`).
 - README: correct Cargo path (the repo root is a virtual workspace) and CSS
   import specifiers (`@leptos-opsis/styles/opsis.css`, `.../tailwind.css`).
 - Window/element listeners (Command, RadioGroup, Dialog, DropdownMenu, Sidebar
