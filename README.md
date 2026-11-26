@@ -70,6 +70,24 @@ npm's `prepare` script automatically builds `crates/leptos-opsis/dist/opsis.css`
 
 The pre-compiled CSS includes all theme variables, CN classes, and component defaults — no additional setup needed.
 
+#### Recommended for Tailwind v4 apps: source CSS
+
+Importing the pre-compiled file next to your own Tailwind output duplicates
+preflight and theme layers. Tailwind apps should instead compile opsis from source in a single pass:
+
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@leptos-opsis/styles/tailwind.css";
+@import "@leptos-opsis/styles/style/theme-vars.css";
+@import "@leptos-opsis/styles/style/opsis.css";
+
+@source "../app/src/**/*.rs";
+```
+
+The package ships `crates/leptos-opsis/src/**/*.rs`, which `style/opsis.css` scans
+for utility tokens. Keep `opsis.css` (pre-compiled) for non-Tailwind consumers.
+
 #### Alternative: Embedded CSS
 
 For zero-config consumers who don't want a separate CSS file:

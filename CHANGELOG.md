@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ButtonType` and `Button` prop `button_type`.
 - `hooks::use_window_listener` / `use_event_listener`: listeners removed on cleanup.
+- `hooks::use_floating_updates`: open Popover, Tooltip, Select and DropdownMenu
+  popups follow their anchor on scroll, resize and size changes.
+- Toasts announce through two persistent live regions (polite, and assertive for errors).
 - `UiStyle::Rhea` (new upstream style, `.style-rhea`).
 - `CustomUiStyleDef::extends(UiStyle)`: a custom style can build on a built-in
   style; `UiStyle::css_classes()` yields both classes.
@@ -70,6 +73,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `svg_icon!` keeps nested elements, root `viewBox`/fill/stroke attributes and
+  namespaced attributes, rejects `script`/`foreignObject`/`on*`, and reports bad
+  input at the invocation span.
+- `ThemeProvider` follows OS colour-scheme changes while in System mode.
+- Modal focus guard is activation-ordered (Sheet from a Dialog); autofocus is
+  scoped to the opened content.
+- **Migration:** `hooks::use_auto_focus` now takes a `NodeRef` instead of a CSS selector.
+- Callback lifetimes: no blanket change; the disposed-owner paths were the leaked
+  listeners and timers fixed above.
 - Dropdown keyboard navigation: radio items, per-level items, submenu
   ArrowRight/ArrowLeft, Tab close; outside inputs keep their keys.
 - Select registry cleanup, keyboard open and ARIA; Collapsible/Tabs/Dialog
