@@ -11,6 +11,7 @@
 @import "./vendored/style-maia.css" layer(base);
 @import "./vendored/style-luma.css" layer(base);
 @import "./vendored/style-sera.css" layer(base);
+@import "./vendored/style-rhea.css" layer(base);
 @import "./vendored/style-vega.css" layer(base);
 
 /* opsis component-level CN overrides */

@@ -68,7 +68,7 @@ The theme system supports light/dark/system modes, base colors, accent colors, a
 |---|---|---|
 | **Base colors** (7) | Neutral, Stone, Zinc, Mauve, Olive, Mist, Taupe | `.theme-{name}` on `<html>` (neutral = default, no class) |
 | **Accent colors** (17) | Amber, Blue, Cyan, Emerald, Fuchsia, Green, Indigo, Lime, Orange, Pink, Purple, Red, Rose, Sky, Teal, Violet, Yellow | `.accent-{name}` on `<html>` |
-| **UI styles** (7) | Nova, Mira, Lyra, Maia, Luma, Sera, Vega | `.style-{name}` on `<html>` |
+| **UI styles** (8) | Nova, Mira, Lyra, Maia, Luma, Sera, Vega, Rhea | `.style-{name}` on `<html>` |
 
 Base colors set all 32 CSS variables. Accent colors overlay 11 variables (primary, secondary, chart-1..5, sidebar-primary). These match the upstream shadcn theme architecture exactly.
 
@@ -109,7 +109,7 @@ Themes and style CSS are **auto-generated** from the upstream shadcn-ui/ui GitHu
 The upstream version is pinned in `scripts/config.json`:
 
 ```json
-{ "upstream": { "repo": "shadcn-ui/ui", "ref": "shadcn@4.6.0" } }
+{ "upstream": { "repo": "shadcn-ui/ui", "ref": "shadcn@4.23.1" } }
 ```
 
 All sync scripts read this via `scripts/lib/upstream-config.mjs`. To upgrade: change `ref`, then `npm run sync && npm run build`. The `--commit <ref>` CLI flag overrides the pin for one-off checks.

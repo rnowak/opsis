@@ -342,6 +342,7 @@ async function syncStyles() {
       "style-maia.css",
       "style-mira.css",
       "style-nova.css",
+      "style-rhea.css",
       "style-sera.css",
       "style-vega.css",
     ];

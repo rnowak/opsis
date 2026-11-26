@@ -133,7 +133,7 @@ The theme system manages light/dark mode, base colors, accent colors, and UI sty
 | **Mode** | 3 | Light, Dark, System | `.dark` on `<html>` |
 | **Base color** | 7 | Neutral, Stone, Zinc, Mauve, Olive, Mist, Taupe | `.theme-{name}` |
 | **Accent color** | 17 | Amber, Blue, Cyan, Emerald, Fuchsia, Green, Indigo, Lime, Orange, Pink, Purple, Red, Rose, Sky, Teal, Violet, Yellow | `.accent-{name}` |
-| **UI style** | 7 | Nova, Mira, Lyra, Maia, Luma, Sera, Vega | `.style-{name}` |
+| **UI style** | 8 | Nova, Mira, Lyra, Maia, Luma, Sera, Vega, Rhea | `.style-{name}` |
 
 ### Theme customizer
 

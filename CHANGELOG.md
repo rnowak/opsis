@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UiStyle::Rhea` (new upstream style, `.style-rhea`).
 - `CustomUiStyleDef::extends(UiStyle)`: a custom style can build on a built-in
   style; `UiStyle::css_classes()` yields both classes.
 - `Appearance` (style / base color / accent), `StoredAppearance`,
@@ -31,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (continued)
 
+- Upstream pinned to `shadcn@4.23.1` (vendored styles, themes, `tailwind.css` and
+  `defaults.css` regenerated).
 - Base styles now come from shadcn's `bases/base` registry instead of the legacy
   `new-york-v4` TSX: `defaults.css` is structural only and `cn-*` hook classes
   (`cn-font-heading`, `cn-menu-translucent`, `cn-*-logical`, …) and `group/*`

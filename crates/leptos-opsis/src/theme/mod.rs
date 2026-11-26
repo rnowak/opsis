@@ -225,6 +225,7 @@ pub enum UiStyle {
     Luma,
     Sera,
     Vega,
+    Rhea,
     Custom(CustomUiStyleDef),
 }
 
@@ -238,6 +239,7 @@ impl UiStyle {
         Self::Luma,
         Self::Sera,
         Self::Vega,
+        Self::Rhea,
     ];
 
     /// Alias for `BUILTIN` — all built-in styles.
@@ -252,6 +254,7 @@ impl UiStyle {
             Self::Luma => "luma",
             Self::Sera => "sera",
             Self::Vega => "vega",
+            Self::Rhea => "rhea",
             Self::Custom(def) => def.id,
         }
     }
@@ -265,6 +268,7 @@ impl UiStyle {
             Self::Luma => "Luma",
             Self::Sera => "Sera",
             Self::Vega => "Vega",
+            Self::Rhea => "Rhea",
             Self::Custom(def) => def.label,
         }
     }
@@ -278,6 +282,7 @@ impl UiStyle {
             Self::Luma => "style-luma",
             Self::Sera => "style-sera",
             Self::Vega => "style-vega",
+            Self::Rhea => "style-rhea",
             Self::Custom(def) => def.css_class,
         }
     }
