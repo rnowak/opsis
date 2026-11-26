@@ -16,8 +16,35 @@ use crate::hooks::{use_escape_dismiss, use_focus_restore};
 
 /// Selector for navigable menu items (excludes disabled items).
 #[cfg(feature = "hydrate")]
-const MENU_ITEM_SELECTOR: &str =
-    "[role='menuitem']:not([data-disabled]), [role='menuitemcheckbox']:not([data-disabled])";
+const MENU_ITEM_SELECTOR: &str = "[role='menuitem']:not([data-disabled]), \
+     [role='menuitemcheckbox']:not([data-disabled]), \
+     [role='menuitemradio']:not([data-disabled])";
+
+/// Enabled items that belong directly to `menu` (not to a nested submenu).
+#[cfg(feature = "hydrate")]
+fn own_menu_items(menu: &web_sys::Element) -> Vec<web_sys::HtmlElement> {
+    let Ok(nodes) = menu.query_selector_all(MENU_ITEM_SELECTOR) else {
+        return Vec::new();
+    };
+    (0..nodes.length())
+        .filter_map(|i| nodes.item(i))
+        .filter_map(|n| n.dyn_into::<web_sys::HtmlElement>().ok())
+        .filter(|el| {
+            el.closest("[role='menu']")
+                .ok()
+                .flatten()
+                .is_some_and(|m| m == *menu)
+        })
+        .collect()
+}
+
+#[cfg(feature = "hydrate")]
+fn is_editable(el: &web_sys::Element) -> bool {
+    matches!(el.tag_name().as_str(), "INPUT" | "TEXTAREA" | "SELECT")
+        || el
+            .dyn_ref::<web_sys::HtmlElement>()
+            .is_some_and(|h| h.is_content_editable())
+}
 
 #[derive(Clone, Copy)]
 pub struct DropdownMenuContext {
@@ -231,6 +258,8 @@ pub fn DropdownMenuContent(
     let open = ctx.open;
     let side_str = side.as_str();
 
+    let content_ref = NodeRef::<leptos::html::Div>::new();
+
     // Auto-focus first item when menu opens + keyboard navigation
     #[cfg(feature = "hydrate")]
     {
@@ -238,95 +267,109 @@ pub fn DropdownMenuContent(
 
         let typeahead = crate::hooks::TypeaheadState::new();
 
-        // Auto-focus first item when menu opens
         Effect::new(move |_| {
             if open.get() {
                 request_animation_frame(move || {
-                    if let Ok(Some(content)) = document()
-                        .query_selector("[data-slot='dropdown-menu-content']:not(.hidden)")
-                        && let Ok(Some(first)) = content.query_selector(MENU_ITEM_SELECTOR)
-                        && let Ok(el) = first.dyn_into::<web_sys::HtmlElement>()
+                    if let Some(content) = content_ref.try_get_untracked().flatten()
+                        && let Some(first) = own_menu_items(&content).into_iter().next()
                     {
-                        let _ = el.focus();
+                        let _ = first.focus();
                     }
                 });
             }
         });
 
-        // Keyboard navigation while open
+        // Keyboard navigation while open. Only acts when focus is inside this
+        // menu, so unrelated inputs and other menus keep their keys.
         crate::hooks::use_window_listener(keydown, move |e: leptos::ev::KeyboardEvent| {
             if !open.try_get_untracked().unwrap_or(false) {
                 return;
             }
+            if e.ctrl_key() || e.meta_key() || e.alt_key() || e.is_composing() {
+                return;
+            }
+            let Some(root) = content_ref.try_get_untracked().flatten() else {
+                return;
+            };
+            let Some(active) = leptos::prelude::document().active_element() else {
+                return;
+            };
+            if !root.contains(Some(&active)) || is_editable(&active) {
+                return;
+            }
+            let Ok(Some(menu)) = active.closest("[role='menu']") else {
+                return;
+            };
             let key = e.key();
             match key.as_str() {
                 "ArrowDown" | "ArrowUp" | "Home" | "End" => {
                     e.prevent_default();
-                    let doc = leptos::prelude::document();
-                    let Some(active) = doc.active_element() else {
-                        return;
-                    };
-                    let content = active
-                        .closest("[data-slot='dropdown-menu-content']")
-                        .ok()
-                        .flatten();
-                    let Some(content) = content else { return };
-                    let Ok(items) = content.query_selector_all(MENU_ITEM_SELECTOR) else {
-                        return;
-                    };
-                    let len = items.length();
+                    let items = own_menu_items(&menu);
+                    let len = items.len();
                     if len == 0 {
                         return;
                     }
-
-                    let current_idx =
-                        (0..len).find(|&i| items.item(i).as_ref() == Some(active.as_ref()));
-
+                    let current_idx = items.iter().position(|el| {
+                        let a: &web_sys::Element = el.as_ref();
+                        *a == active
+                    });
                     let next_idx = match key.as_str() {
-                        "ArrowDown" => match current_idx {
-                            Some(i) => (i + 1) % len,
-                            None => 0,
-                        },
-                        "ArrowUp" => match current_idx {
-                            Some(i) => {
-                                if i == 0 {
-                                    len - 1
-                                } else {
-                                    i - 1
-                                }
-                            }
-                            None => len - 1,
-                        },
+                        "ArrowDown" => current_idx.map_or(0, |i| (i + 1) % len),
+                        "ArrowUp" => current_idx.map_or(len - 1, |i| (i + len - 1) % len),
                         "Home" => 0,
-                        "End" => len - 1,
-                        _ => return,
+                        _ => len - 1,
                     };
-
-                    if let Some(el) = items.item(next_idx)
-                        && let Ok(h) = el.dyn_into::<web_sys::HtmlElement>()
+                    let h = &items[next_idx];
+                    let _ = h.focus();
+                    crate::hooks::scroll_into_view_if_needed(h);
+                }
+                "ArrowRight" => {
+                    if active.get_attribute("data-slot").as_deref()
+                        == Some("dropdown-menu-sub-trigger")
                     {
-                        let _ = h.focus();
-                        crate::hooks::scroll_into_view_if_needed(&h);
+                        e.prevent_default();
+                        if active.get_attribute("data-state").as_deref() != Some("open")
+                            && let Ok(h) = active.clone().dyn_into::<web_sys::HtmlElement>()
+                        {
+                            h.click();
+                        }
+                        if let Ok(Some(sub)) = active.closest("[data-slot='dropdown-menu-sub']") {
+                            request_animation_frame(move || {
+                                if let Ok(Some(sc)) =
+                                    sub.query_selector("[data-slot='dropdown-menu-sub-content']")
+                                    && let Some(first) = own_menu_items(&sc).into_iter().next()
+                                {
+                                    let _ = first.focus();
+                                }
+                            });
+                        }
                     }
+                }
+                "ArrowLeft" => {
+                    if menu.get_attribute("data-slot").as_deref()
+                        == Some("dropdown-menu-sub-content")
+                        && let Ok(Some(sub)) = menu.closest("[data-slot='dropdown-menu-sub']")
+                        && let Ok(Some(trigger)) =
+                            sub.query_selector("[data-slot='dropdown-menu-sub-trigger']")
+                        && let Ok(h) = trigger.dyn_into::<web_sys::HtmlElement>()
+                    {
+                        e.prevent_default();
+                        h.click();
+                        let _ = h.focus();
+                    }
+                }
+                "Tab" => {
+                    // Close without trapping Tab; focus restore handles the rest.
+                    let _ = open.try_set(false);
                 }
                 "Enter" | " " => {
                     e.prevent_default();
-                    if let Some(active) = leptos::prelude::document().active_element()
-                        && active
-                            .closest("[data-slot='dropdown-menu-content']")
-                            .ok()
-                            .flatten()
-                            .is_some()
-                        && let Ok(h) = active.dyn_into::<web_sys::HtmlElement>()
-                    {
+                    if let Ok(h) = active.dyn_into::<web_sys::HtmlElement>() {
                         h.click();
                     }
                 }
                 _ => {
-                    // Typeahead: find matching menu item by text
-                    if let Ok(Some(content)) = leptos::prelude::document()
-                        .query_selector("[data-slot='dropdown-menu-content']:not(.hidden)")
-                        && let Ok(el) = content.dyn_into::<web_sys::HtmlElement>()
+                    if let Ok(el) = menu.dyn_into::<web_sys::HtmlElement>()
                         && typeahead.handle_key(&key, &el, MENU_ITEM_SELECTOR)
                     {
                         e.prevent_default();
@@ -386,6 +429,7 @@ pub fn DropdownMenuContent(
         view! {
             <div
                 data-slot="dropdown-menu-content"
+                node_ref=content_ref
                 data-state=move || if open.get() { "open" } else { "closed" }
                 data-side=side_str
                 class=move || if open.get() { portal_classes.clone() } else { "hidden".to_string() }
@@ -442,6 +486,7 @@ pub fn DropdownMenuContent(
         view! {
             <div
                 data-slot="dropdown-menu-content"
+                node_ref=content_ref
                 data-state=move || if open.get() { "open" } else { "closed" }
                 data-side=side_str
                 class={

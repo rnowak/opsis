@@ -42,3 +42,48 @@ pub fn DropdownTest() -> impl IntoView {
         </div>
     }
 }
+
+#[component]
+pub fn DropdownKeyboardTest() -> impl IntoView {
+    let radio = RwSignal::new("one".to_string());
+    let picked = RwSignal::new(String::new());
+
+    view! {
+        <div class="p-8 space-y-4" data-testid="dropdown-keyboard-page">
+            <input data-testid="outside-input" />
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <Button variant=ButtonVariant::Outline attr:data-testid="kb-trigger">
+                        "Open Menu"
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuItem attr:data-testid="kb-first">"First"</DropdownMenuItem>
+                    <DropdownMenuSub>
+                        <DropdownMenuSubTrigger attr:data-testid="kb-sub-trigger">
+                            "More"
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuSubContent>
+                            <DropdownMenuItem
+                                on:click=move |_| picked.set("sub-a".into())
+                                attr:data-testid="kb-sub-a"
+                            >
+                                "Sub A"
+                            </DropdownMenuItem>
+                            <DropdownMenuItem attr:data-testid="kb-sub-b">"Sub B"</DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                    <DropdownMenuRadioGroup value=radio>
+                        <DropdownMenuRadioItem value="one" attr:data-testid="kb-radio-one">
+                            "Åland"
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="two" attr:data-testid="kb-radio-two">
+                            "Zebra"
+                        </DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <p data-testid="kb-picked">{move || picked.get()}</p>
+        </div>
+    }
+}
