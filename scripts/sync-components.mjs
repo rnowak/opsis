@@ -36,7 +36,7 @@ const ROOT = path.resolve(__dirname, "..");
 const SRC_DIR = path.join(ROOT, "crates", "leptos-opsis", "src");
 const ADDITIONS_JSON = path.join(ROOT, "references", "opsis-additions.json");
 
-const UPSTREAM_BASE = "apps/v4/registry/new-york-v4/ui";
+const UPSTREAM_BASE = "apps/v4/registry/bases/base/ui";
 
 // ── CLI flags ────────────────────────────────────────────────────────────────
 
@@ -93,7 +93,7 @@ function extractRustSlots(consts) {
     if (cnClass) {
       const slot = cnClass.replace(/^cn-/, "");
       const extras = new Set(classes.filter((c) => !c.startsWith("cn-")));
-      slots.set(slot, { constName: name, extras });
+      slots.set(slot, { constName: name, extras, hooks: new Set(classes.filter((c) => c.startsWith("cn-"))) });
     }
   }
   return slots;
@@ -232,7 +232,7 @@ async function main() {
     // For each Rust constant with a cn-* class, find the matching upstream
     // slot and compare. No heuristic needed — the cn-* class IS the key.
 
-    for (const [slot, { constName, extras }] of localSlots) {
+    for (const [slot, { constName, extras, hooks }] of localSlots) {
       const upstreamClasses = upstream.slots.get(slot);
       if (!upstreamClasses) continue; // no upstream match for this slot
 
@@ -243,7 +243,7 @@ async function main() {
       const ackClasses = ack ? ack.classes : new Set();
 
       // Merge Rust extras + defaults.css for coverage comparison
-      const mergedCoverage = new Set([...extras, ...defaultClasses]);
+      const mergedCoverage = new Set([...extras, ...hooks, ...defaultClasses]);
 
       const uSet = classSet(upstreamClasses);
       const uncovered = [...uSet].filter((c) => !mergedCoverage.has(c));
