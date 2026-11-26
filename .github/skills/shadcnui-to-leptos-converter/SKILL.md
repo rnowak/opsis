@@ -46,7 +46,7 @@ const BADGE_BASE: &str = "cn-badge"; // hooks into all three CSS layers
 The upstream version is pinned in `scripts/config.json`. Fetch the component source from GitHub using the pinned ref:
 
 ```
-https://raw.githubusercontent.com/shadcn-ui/ui/<ref>/apps/v4/registry/new-york-v4/ui/<component>.tsx
+https://raw.githubusercontent.com/shadcn-ui/ui/<ref>/apps/v4/registry/bases/base/ui/<component>.tsx
 ```
 
 Also fetch the docs page for usage context: `https://ui.shadcn.com/docs/components/<component>`

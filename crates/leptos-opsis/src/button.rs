@@ -30,7 +30,7 @@ pub enum ButtonSize {
 
 // -- CN class mappings (from style-nova.css) -------------------------------
 
-pub const BUTTON_BASE: &str = "cn-button";
+pub const BUTTON_BASE: &str = "cn-button group/button";
 
 impl ButtonVariant {
     pub fn classes(&self) -> &'static str {

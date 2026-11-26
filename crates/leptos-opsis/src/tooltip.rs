@@ -47,8 +47,7 @@ struct TooltipContext {
 
 // -- Class strings --------------------------------------------------------
 
-const TOOLTIP_CONTENT_BASE: &str =
-    "cn-tooltip-content z-50 w-fit text-balance bg-foreground text-background";
+const TOOLTIP_CONTENT_BASE: &str = "cn-tooltip-content cn-tooltip-content-logical z-50 w-fit text-balance bg-foreground text-background";
 
 // -- TooltipProvider ------------------------------------------------------
 

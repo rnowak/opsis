@@ -5,7 +5,7 @@ use leptos::prelude::*;
 // aria-invalid, gap, rounded, text-sm, font-medium, transition, svg sizing.
 // Inline Tailwind owns: layout, whitespace, outline reset, disabled behavior, svg behavior.
 
-const TOGGLE_BASE: &str = "cn-toggle";
+const TOGGLE_BASE: &str = "cn-toggle group/toggle";
 
 // -- Variant enum ---------------------------------------------------------
 

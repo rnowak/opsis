@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 // -- Card (root) ----------------------------------------------------------
 
-const CARD_BASE: &str = "cn-card";
+const CARD_BASE: &str = "cn-card group/card";
 
 #[component]
 pub fn Card(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
@@ -12,7 +12,7 @@ pub fn Card(#[prop(optional, into)] class: String, children: Children) -> impl I
 
 // -- CardHeader -----------------------------------------------------------
 
-const CARD_HEADER_BASE: &str = "cn-card-header";
+const CARD_HEADER_BASE: &str = "cn-card-header group/card-header";
 
 #[component]
 pub fn CardHeader(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
@@ -22,7 +22,7 @@ pub fn CardHeader(#[prop(optional, into)] class: String, children: Children) -> 
 
 // -- CardTitle ------------------------------------------------------------
 
-const CARD_TITLE_BASE: &str = "cn-card-title";
+const CARD_TITLE_BASE: &str = "cn-card-title cn-font-heading";
 
 #[component]
 pub fn CardTitle(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {

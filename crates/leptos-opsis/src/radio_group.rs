@@ -10,7 +10,7 @@ const RADIO_GROUP_BASE: &str = "cn-radio-group";
 // data-checked states, focus-visible ring, aria-invalid ring/border.
 // Inline Tailwind owns: shrink, shadow, transition, outline, disabled states.
 
-const RADIO_GROUP_ITEM_BASE: &str = "cn-radio-group-item opsis-radio-group-item \
+const RADIO_GROUP_ITEM_BASE: &str = "cn-radio-group-item group/radio-group-item peer opsis-radio-group-item \
     shrink-0 shadow-xs transition-[color,box-shadow] outline-none \
     disabled:cursor-not-allowed disabled:opacity-50";
 

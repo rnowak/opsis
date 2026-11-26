@@ -108,8 +108,7 @@ const FIELD_LEGEND_BASE: &str = "cn-field-legend";
 const FIELD_GROUP_BASE: &str =
     "cn-field-group group/field-group @container/field-group flex w-full flex-col";
 
-const FIELD_BASE: &str = "cn-field group/field flex w-full gap-3 \
-    data-[invalid=true]:text-destructive \
+const FIELD_BASE: &str = "cn-field group/field flex w-full \
     has-[[role=checkbox]]:cursor-pointer has-[[role=radio]]:cursor-pointer";
 
 const FIELD_CONTENT_BASE: &str =

@@ -5,7 +5,7 @@ use leptos::prelude::*;
 //   (h-1, rounded-full), font styling.
 // Inline Tailwind owns: layout, overflow, transitions, structure.
 
-const PROGRESS_BASE: &str = "cn-progress";
+const PROGRESS_BASE: &str = "cn-progress cn-progress-root";
 
 const PROGRESS_INDICATOR_BASE: &str = "cn-progress-indicator h-full w-full flex-1 transition-all";
 

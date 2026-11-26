@@ -40,7 +40,7 @@ const COMMAND_LIST_BASE: &str = "cn-command-list";
 const COMMAND_EMPTY_BASE: &str = "cn-command-empty";
 const COMMAND_GROUP_BASE: &str = "cn-command-group";
 const COMMAND_SEPARATOR_BASE: &str = "cn-command-separator";
-const COMMAND_ITEM_BASE: &str = "cn-command-item";
+const COMMAND_ITEM_BASE: &str = "cn-command-item group/command-item";
 
 // -- Command (root) -------------------------------------------------------
 

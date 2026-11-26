@@ -29,8 +29,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CustomUiStyleDef` has a new `extends` field: build it with
   `CustomUiStyleDef::new(…)` (struct literals no longer compile).
 
+### Changed (continued)
+
+- Base styles now come from shadcn's `bases/base` registry instead of the legacy
+  `new-york-v4` TSX: `defaults.css` is structural only and `cn-*` hook classes
+  (`cn-font-heading`, `cn-menu-translucent`, `cn-*-logical`, …) and `group/*`
+  markers live in the component class constants.
+- `sync:defaults` / `sync:components` target `bases/base` and understand
+  `useRender` components.
+
 ### Fixed
 
-- Card rendered a thick border (legacy `border` from `defaults.css` stacked on
-  the style's `ring-1`); the border, and the legacy shadow on styles without
-  their own, are now reset in `overrides.css`.
+- Card rendered a thick border: the legacy `border`/`shadow-sm` from the old
+  new-york defaults stacked on each style's `ring-1`.
+- `Field` no longer forces `gap-3` over the style's gap.

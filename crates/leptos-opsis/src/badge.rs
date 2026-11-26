@@ -39,7 +39,7 @@ impl BadgeVariant {
 
 // -- Class strings (CN classes from style-nova.css) -----------------------
 
-const BADGE_BASE: &str = "cn-badge";
+const BADGE_BASE: &str = "cn-badge group/badge";
 
 // -- Component ------------------------------------------------------------
 

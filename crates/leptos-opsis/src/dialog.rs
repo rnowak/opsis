@@ -68,7 +68,7 @@ const HEADER_BASE: &str = "cn-dialog-header";
 const FOOTER_BASE: &str = "cn-dialog-footer";
 
 /// Title: CN provides text size, weight, leading.
-const TITLE_BASE: &str = "cn-dialog-title";
+const TITLE_BASE: &str = "cn-dialog-title cn-font-heading";
 
 /// Description: CN provides text color and link styling.
 const DESCRIPTION_BASE: &str = "cn-dialog-description";

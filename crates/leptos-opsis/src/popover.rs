@@ -53,7 +53,8 @@ pub struct PopoverContext {
 
 // -- Class strings --------------------------------------------------------
 
-const POPOVER_CONTENT_BASE: &str = "cn-popover-content z-50 w-72 outline-hidden";
+const POPOVER_CONTENT_BASE: &str =
+    "cn-popover-content cn-popover-content-logical z-50 w-72 outline-hidden";
 
 // -- Popover (root) -------------------------------------------------------
 

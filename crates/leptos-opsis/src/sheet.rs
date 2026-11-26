@@ -94,7 +94,7 @@ const HEADER_BASE: &str = "cn-sheet-header flex flex-col";
 const FOOTER_BASE: &str = "cn-sheet-footer mt-auto flex flex-col";
 
 /// Title: CN provides text size, weight, color.
-const TITLE_BASE: &str = "cn-sheet-title";
+const TITLE_BASE: &str = "cn-sheet-title cn-font-heading";
 
 /// Description: CN provides text-sm, muted color.
 const DESCRIPTION_BASE: &str = "cn-sheet-description";
